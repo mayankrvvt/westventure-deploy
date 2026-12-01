@@ -1,0 +1,56 @@
+.rotating-headline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rotating-headline-text {
+  grid-area: 1 / 1;
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+}
+
+.rotating-headline-text.is-active {
+  opacity: 1;
+  animation: headline-in 1.2s ease-in-out both;
+}
+
+.rotating-headline-text.is-outgoing {
+  opacity: 0;
+  animation: headline-out 1.2s ease-in-out both;
+}
+
+.rotating-headline-text.rotating-headline-reserve {
+  visibility: hidden;
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes headline-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes headline-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotating-headline-text {
+    opacity: 1;
+    transition: none;
+    animation: none;
+  }
+}
+

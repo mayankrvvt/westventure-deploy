@@ -1,0 +1,364 @@
+/* =========================================================
+   FAQ PAGE
+========================================================= */
+
+.faq-page {
+  width: 100%;
+  background: var(--paper-100);
+  color: var(--text-900);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.faq-hero {
+  position: relative;
+  height: 340px;
+  min-height: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* =========================================================
+   ROTATING HERO IMAGES
+========================================================= */
+
+.faq-hero-images {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.faq-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  opacity: 0;
+  transform: scale(1.06);
+
+  transition:
+    opacity 1.2s ease-in-out,
+    transform 6s ease-in-out;
+
+  pointer-events: none;
+}
+
+.faq-hero-image.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* =========================================================
+   HERO OVERLAY
+========================================================= */
+
+.faq-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  background: rgba(17, 17, 17, 0.78);
+
+  pointer-events: none;
+}
+
+/* =========================================================
+   HERO CONTENT
+========================================================= */
+
+.faq-hero-content {
+  position: relative;
+  z-index: 2;
+
+  text-align: center;
+  color: var(--text-inverse);
+}
+
+.faq-hero-content h1 {
+  margin: 0;
+
+  font-size: clamp(58px, 6vw, 88px);
+  line-height: 1;
+
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+/* =========================================================
+   BREADCRUMB
+========================================================= */
+
+.faq-breadcrumb {
+  margin-top: 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 15px;
+
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.faq-breadcrumb-arrow {
+  font-size: 21px;
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.faq-breadcrumb .active {
+  color: var(--brass-500);
+}
+
+/* =========================================================
+   FAQ CONTENT
+========================================================= */
+
+.faq-content {
+  background: var(--paper-100);
+  padding: 105px 0 120px;
+}
+
+.faq-container {
+  width: min(1200px, calc(100% - 80px));
+  margin: 0 auto;
+}
+
+/* =========================================================
+   INDIVIDUAL FAQ
+========================================================= */
+
+.faq-item {
+  margin-bottom: 36px;
+}
+
+.faq-item h3 {
+  margin: 0 0 8px;
+
+  font-size: 20px;
+  line-height: 1.55;
+
+  font-weight: 500;
+  color: var(--text-900);
+}
+
+.faq-item h3 strong {
+  font-weight: 700;
+}
+
+.faq-answer {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 5px;
+
+  font-size: 19px;
+  line-height: 1.8;
+
+  color: var(--text-900);
+}
+
+.faq-answer > strong {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.faq-answer-content {
+  flex: 1;
+}
+
+.faq-answer-content p {
+  margin: 0 0 8px;
+}
+
+.faq-answer-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* Spacing for bullet-style divs */
+.faq-answer-content > div {
+  margin-bottom: 8px;
+}
+
+.faq-answer-content > div:last-child {
+  margin-bottom: 0;
+}
+
+/* =========================================================
+   CLIENT EXPECTATIONS
+========================================================= */
+
+.faq-client-list {
+  margin-top: 3px;
+}
+
+.faq-client-list > div {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.faq-client-list > div:last-child {
+  margin-bottom: 0;
+}
+
+.faq-client-list span {
+  flex-shrink: 0;
+
+  margin-top: 2px;
+
+  color: var(--brass-500);
+
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.faq-client-list p {
+  margin: 0;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+  .faq-hero {
+    height: 300px;
+    min-height: 300px;
+  }
+
+  .faq-content {
+    padding: 75px 0 90px;
+  }
+
+  .faq-container {
+    width: min(100% - 45px, 1200px);
+  }
+
+  .faq-item {
+    margin-bottom: 32px;
+  }
+
+  .faq-item h3 {
+    font-size: 18px;
+  }
+
+  .faq-answer {
+    font-size: 17px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+  .faq-hero {
+    height: 260px;
+    min-height: 260px;
+  }
+
+  .faq-hero-image {
+    object-position: center;
+  }
+
+  .faq-hero-overlay {
+    background: rgba(17, 17, 17, 0.82);
+  }
+
+  .faq-hero-content {
+    padding: 0 20px;
+  }
+
+  .faq-hero-content h1 {
+    font-size: 54px;
+  }
+
+  .faq-breadcrumb {
+    margin-top: 20px;
+    gap: 11px;
+    font-size: 11px;
+  }
+
+  .faq-breadcrumb-arrow {
+    font-size: 18px;
+  }
+
+  .faq-content {
+    padding: 55px 0 70px;
+  }
+
+  .faq-container {
+    width: calc(100% - 32px);
+  }
+
+  .faq-item {
+    margin-bottom: 28px;
+  }
+
+  .faq-item h3 {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .faq-answer {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .faq-client-list > div {
+    gap: 9px;
+  }
+
+  .faq-client-list span {
+    font-size: 20px;
+  }
+}
+
+/* =========================================================
+   VERY SMALL MOBILE
+========================================================= */
+
+@media (max-width: 400px) {
+  .faq-hero {
+    height: 230px;
+    min-height: 230px;
+  }
+
+  .faq-hero-content h1 {
+    font-size: 46px;
+  }
+
+  .faq-content {
+    padding: 45px 0 60px;
+  }
+
+  .faq-container {
+    width: calc(100% - 26px);
+  }
+
+  .faq-item h3 {
+    font-size: 16px;
+  }
+
+  .faq-answer {
+    font-size: 15px;
+  }
+}
