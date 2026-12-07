@@ -14,6 +14,7 @@ const initialForm = {
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const isDemoMode = import.meta.env.DEV;
 
 export default function CtaBanner() {
   const [form, setForm] = useState(initialForm);
@@ -63,6 +64,15 @@ export default function CtaBanner() {
       return;
     }
 
+    if (isDemoMode) {
+      setStatus("success");
+      setMessage(
+        "Thanks for reaching out. Your information has been submitted, and our team will be in touch shortly."
+      );
+      setForm(initialForm);
+      return;
+    }
+
     setStatus("sending");
     setMessage("");
 
@@ -71,16 +81,24 @@ export default function CtaBanner() {
 
       setStatus("success");
       setMessage(
-        "Thanks — an Account Manager will be in touch shortly."
+        "Thanks for reaching out. Your information has been submitted, and our team will be in touch shortly."
       );
 
       setForm(initialForm);
     } catch (error) {
       setStatus("error");
 
+      const fallbackMessage =
+        `Thanks for reaching out. We couldn't submit your request just now. Please try again shortly, or email us at ${siteConfig.email}.`;
+      const isConnectionError =
+        error instanceof Error &&
+        (error.message.startsWith("Unable to reach the lead service") ||
+          error.message.startsWith("The lead service returned an invalid response"));
+
       setMessage(
-        error.message ||
-          `Something didn't go through. Email us directly at ${siteConfig.email}.`
+        isConnectionError
+          ? fallbackMessage
+          : error.message || fallbackMessage
       );
     }
   };
@@ -91,20 +109,23 @@ export default function CtaBanner() {
         <div className="lead-capture-home-box">
           <Reveal className="lead-capture-home-copy">
             <div className="lead-capture-home-eyebrow">
-              GET STARTED
+              EMPLOYER LEAD GENERATION
             </div>
 
-            <h2>Talk to an Account Manager</h2>
+            <h2>Build your employer connections.</h2>
 
             <p>
-              Tell us about your practice and we'll follow up about the
-              Enterprise Plan and the services you need.
+              Tell us about your immigration practice and the employers your
+              clients are looking to connect with. Our team will follow up to
+              discuss employer lead generation.
             </p>
 
             <div className="lead-capture-home-trust">
               <CheckCircle2 size={17} />
               <span>
-                Your request is securely routed to our team.
+                {isDemoMode
+                  ? "Demo mode: requests are not sent or stored."
+                  : "Your request is securely routed to our team."}
               </span>
             </div>
           </Reveal>
@@ -209,34 +230,13 @@ export default function CtaBanner() {
                   </option>
                 </select>
 
-                {/* PLAN */}
-
-                <select
-                  value={form.plan}
-                  onChange={update("plan")}
-                  aria-label="Interested service plan"
-                >
-                  <option value="A">
-                    Interested in Plan A — Lead Generation
-                  </option>
-
-                  <option value="B">
-                    Interested in Plan B — White-Labelled HR Services
-                  </option>
-
-                  <option value="C">
-                    Interested in Plan C — Immigration Filing
-                  </option>
-
-                  <option value="Bundle">
-                    Interested in the Enterprise Plan — Plans A, B & C
-                  </option>
-                </select>
-
                 {/* ERROR */}
 
                 {status === "error" && (
-                  <div className="lead-capture-home-error">
+                  <div
+                    className="lead-capture-home-error"
+                    role="alert"
+                  >
                     {message}
                   </div>
                 )}
@@ -259,7 +259,7 @@ export default function CtaBanner() {
                     </>
                   ) : (
                     <>
-                      Request a call
+                      Discuss employer leads
 
                       <ArrowRight size={16} />
                     </>
@@ -267,8 +267,9 @@ export default function CtaBanner() {
                 </button>
 
                 <div className="lead-capture-home-note">
-                  By submitting, you agree that West Ventures may
-                  contact you about the services selected.
+                  {isDemoMode
+                    ? "Demo mode: submitting will not send or store your information."
+                    : "By submitting, you agree that West Ventures may contact you about employer lead generation."}
                 </div>
               </form>
             )}

@@ -308,6 +308,14 @@
   color: #a13224;
 }
 
+.contact-page .contact-demo-note {
+  max-width: 100%;
+  margin-bottom: 1rem;
+  color: #356b42;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 /* =========================================
    TABLET
    ========================================= */

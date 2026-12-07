@@ -7,8 +7,10 @@ export default function Approach() {
     <section id="approach" className="section approach">
       <div className="container">
         <Reveal className="approach-header">
-          <p className="eyebrow">How an engagement runs</p>
-          <h2 className="approach-heading">Research, then measure, then run it.</h2>
+          <p className="eyebrow">A clear, practical process</p>
+          <h2 className="approach-heading">
+            From employer search to a direct introduction.
+          </h2>
         </Reveal>
 
         <ol className="approach-steps">

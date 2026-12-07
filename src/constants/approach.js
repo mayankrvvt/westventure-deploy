@@ -1,20 +1,20 @@
 export const approachSteps = [
   {
     index: "01",
-    title: "Strategy & Research",
+    title: "Find the right employers",
     description:
-      "We study your market and your competitors first. Every plan we hand back is built on that research, not a template.",
+      "We look for employers and sectors that may suit your clients' experience and employment goals.",
   },
   {
     index: "02",
-    title: "Reports & Analytics",
+    title: "Make the introduction",
     description:
-      "Performance is reviewed on a fixed cadence against the metrics that matter to your business, so drift gets caught early.",
+      "We introduce your firm to employers and coordinate with them when required.",
   },
   {
     index: "03",
-    title: "Management & Marketing",
+    title: "Move the conversation forward",
     description:
-      "We run the day-to-day — resourcing, campaigns, and reporting — so the right person is on the right task without you managing us.",
+      "Your team works directly with the employer on candidate discussions, with documentation support available as agreed.",
   },
 ];

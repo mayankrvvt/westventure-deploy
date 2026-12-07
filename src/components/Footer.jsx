@@ -1,6 +1,5 @@
 import { MapPin, Phone, Mail, ArrowUp } from "lucide-react";
 import { siteConfig } from "../constants/siteConfig";
-import { services } from "../constants/services";
 import "./Footer.css";
 
 export default function Footer() {
@@ -25,11 +24,9 @@ export default function Footer() {
         <div>
           <h3 className="footer-heading">Our services</h3>
           <ul className="footer-list">
-            {services.map((service) => (
-              <li key={service.id}>
-                {service.label}
-              </li>
-            ))}
+            <li>
+              <a href="/services">Explore all services</a>
+            </li>
           </ul>
         </div>
       </div>

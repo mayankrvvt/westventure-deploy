@@ -35,6 +35,8 @@ const contactHeroImages = [
   },
 ];
 
+const isDemoMode = import.meta.env.DEV;
+
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionMessage, setSubmissionMessage] = useState("");
@@ -48,10 +50,19 @@ export default function Contact() {
     }
 
     const form = event.currentTarget;
-    const payload = Object.fromEntries(new FormData(form).entries());
-    setIsSubmitting(true);
     setSubmissionMessage("");
     setSubmissionError(false);
+
+    if (isDemoMode) {
+      form.reset();
+      setSubmissionMessage(
+        "Thanks for reaching out."
+      );
+      return;
+    }
+
+    const payload = Object.fromEntries(new FormData(form).entries());
+    setIsSubmitting(true);
 
     try {
       await submitContactRequest(payload);
@@ -177,7 +188,6 @@ export default function Contact() {
 
           {/* RIGHT SIDE - FORM */}
           <div className="contact-form-wrapper">
-
             <form className="contact-form" onSubmit={handleSubmit}>
 
               <div className="contact-form-field">

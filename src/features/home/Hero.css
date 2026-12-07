@@ -31,7 +31,7 @@
 
 .hero-title {
   font-size: clamp(2.1rem, 4.6vw, 3.4rem);
-  max-width: 15ch;
+  max-width: 17ch;
   color: var(--text-inverse);
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
 }
@@ -48,31 +48,4 @@
   flex-wrap: wrap;
   gap: 1rem;
   margin-top: 2.2rem;
-}
-
-.hero-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: clamp(1.75rem, 4vw, 3rem);
-  margin-top: 3.25rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--line-inverse);
-}
-
-.hero-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.hero-stat-value {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  color: var(--brass-500);
-}
-
-.hero-stat-label {
-  font-size: 0.85rem;
-  color: rgba(242, 238, 228, 0.7);
-  max-width: 16ch;
 }

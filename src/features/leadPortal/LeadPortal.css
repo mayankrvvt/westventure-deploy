@@ -506,259 +506,6 @@
 }
 
 /* ============================================================
-   LEAD CAPTURE
-============================================================ */
-
-.lead-capture {
-  padding: 95px 0;
-}
-
-.lead-capture-box {
-  display: grid;
-
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-
-  gap: 60px;
-
-  padding: 60px;
-
-  border-radius: 24px;
-
-  background: var(--ink);
-
-  color: #ffffff;
-
-  overflow: hidden;
-
-  position: relative;
-}
-
-.lead-capture-box::after {
-  content: "";
-
-  position: absolute;
-
-  right: -180px;
-
-  bottom: -220px;
-
-  width: 450px;
-
-  height: 450px;
-
-  border-radius: 50%;
-
-  background: radial-gradient(
-    circle,
-    rgba(242, 168, 29, 0.14),
-    transparent 70%
-  );
-
-  pointer-events: none;
-}
-
-.lead-capture-copy {
-  position: relative;
-
-  z-index: 1;
-}
-
-.lead-capture-copy h2 {
-  max-width: 480px;
-
-  margin: 0 0 14px;
-
-  color: #ffffff;
-
-  font-size: 32px;
-
-  font-weight: 800;
-
-  line-height: 1.15;
-
-  letter-spacing: -0.6px;
-}
-
-.lead-capture-copy p {
-  max-width: 450px;
-
-  margin: 0;
-
-  color: #c9c9c4;
-
-  font-size: 15px;
-
-  line-height: 1.7;
-}
-
-.lead-trust {
-  display: flex;
-
-  align-items: center;
-
-  gap: 9px;
-
-  margin-top: 28px;
-
-  color: #dddddd;
-
-  font-size: 13px;
-}
-
-.lead-form {
-  position: relative;
-
-  z-index: 2;
-
-  display: flex;
-
-  flex-direction: column;
-
-  gap: 12px;
-}
-
-.lead-form input,
-.lead-form select {
-  width: 100%;
-
-  min-height: 52px;
-
-  padding: 0 15px;
-
-  border: 1px solid #3a3a3a;
-
-  border-radius: 10px;
-
-  background: #232323;
-
-  color: #ffffff;
-
-  outline: none;
-
-  font-family: inherit;
-
-  font-size: 14px;
-
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.lead-form input::placeholder {
-  color: #8a8a8a;
-}
-
-.lead-form select {
-  cursor: pointer;
-}
-
-.lead-form input:hover,
-.lead-form select:hover {
-  border-color: #505050;
-}
-
-.lead-form input:focus,
-.lead-form select:focus {
-  border-color: var(--west);
-
-  background: #292929;
-
-  box-shadow:
-    0 0 0 3px rgba(242, 168, 29, 0.12);
-}
-
-.lead-form button {
-  min-height: 53px;
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  gap: 8px;
-
-  margin-top: 6px;
-
-  padding: 13px 18px;
-
-  border: none;
-
-  border-radius: 10px;
-
-  background: var(--west);
-
-  color: var(--ink);
-
-  font-family: inherit;
-
-  font-size: 14.5px;
-
-  font-weight: 800;
-
-  cursor: pointer;
-
-  transition:
-    transform 0.2s ease,
-    opacity 0.2s ease;
-}
-
-.lead-form button:hover:not(:disabled) {
-  transform: translateY(-2px);
-
-  opacity: 0.92;
-}
-
-.lead-form button:disabled {
-  opacity: 0.6;
-
-  cursor: wait;
-}
-
-.lead-note {
-  margin-top: 2px;
-
-  color: #8a8a8a;
-
-  font-size: 11.5px;
-
-  line-height: 1.5;
-
-  text-align: center;
-}
-
-/* ============================================================
-   FORM STATUS
-============================================================ */
-
-.lead-status {
-  padding: 12px 14px;
-
-  border-radius: 10px;
-
-  font-size: 13.5px;
-
-  line-height: 1.5;
-}
-
-.lead-status--success {
-  border: 1px solid var(--west);
-
-  background: rgba(242, 168, 29, 0.15);
-
-  color: var(--west);
-}
-
-.lead-status--error {
-  border: 1px solid #dc7070;
-
-  background: rgba(220, 70, 70, 0.12);
-
-  color: #ffb5b5;
-}
-
-/* ============================================================
    FOOTER
 ============================================================ */
 
@@ -824,8 +571,7 @@
   }
 
   .lead-services,
-  .lead-why,
-  .lead-capture {
+  .lead-why {
     padding-top: 70px;
 
     padding-bottom: 70px;
@@ -853,13 +599,6 @@
     font-size: 30px;
   }
 
-  .lead-capture-box {
-    grid-template-columns: 1fr;
-
-    gap: 40px;
-
-    padding: 42px;
-  }
 }
 
 /* ============================================================
@@ -928,8 +667,7 @@
   }
 
   .lead-services,
-  .lead-why,
-  .lead-capture {
+  .lead-why {
     padding-top: 58px;
 
     padding-bottom: 58px;
@@ -951,29 +689,6 @@
 
   .lead-why h2 {
     font-size: 28px;
-  }
-
-  .lead-capture-box {
-    padding: 30px 20px;
-
-    border-radius: 18px;
-  }
-
-  .lead-capture-copy h2 {
-    font-size: 28px;
-  }
-
-  .lead-capture-copy p {
-    font-size: 14px;
-  }
-
-  .lead-form input,
-  .lead-form select {
-    min-height: 50px;
-  }
-
-  .lead-form button {
-    min-height: 52px;
   }
 
   .lead-footer {

@@ -51,6 +51,10 @@
   gap: 0.65rem;
 }
 
+.footer-list a:hover {
+  color: var(--brass-500);
+}
+
 .footer-bottom {
   border-top: 1px solid var(--line-inverse);
 }
