@@ -32,7 +32,7 @@
 
 .hero-title {
   font-size: clamp(2.1rem, 4.6vw, 3.4rem);
-  max-width: 17ch;
+  max-width: 26ch;
   color: var(--text-inverse);
 }
 

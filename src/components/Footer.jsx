@@ -12,11 +12,26 @@ export default function Footer() {
             <li>
               <MapPin size={16} /> {siteConfig.location}
             </li>
-            <li>
-              <Phone size={16} /> {siteConfig.phone}
+            <li className="footer-phone-group">
+              <div className="footer-phone-grid">
+                {siteConfig.phoneNumbers.map((phone) => (
+                  <a
+                    key={phone}
+                    className="footer-phone-link"
+                    href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                  >
+                    <Phone size={16} aria-hidden="true" />
+                    {phone}
+                  </a>
+                ))}
+              </div>
             </li>
             <li>
               <Mail size={16} /> {siteConfig.email}
+            </li>
+            <li>
+              <Mail size={16} />
+              <a href="mailto:kc@westventures.ca">kc@westventures.ca</a>
             </li>
           </ul>
         </div>

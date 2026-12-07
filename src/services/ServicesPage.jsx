@@ -11,7 +11,6 @@ import heroImage4 from "../assets/images/hero/img3.jpg";
 import heroImage5 from "../assets/images/hero/img4.jpg";
 
 import staffingImage from "../assets/images/hero/img3.jpg";
-import strategyImage from "../assets/images/hero/img4.jpg";
 import campusImage from "../assets/images/hero/img1.jpg";
 
 const heroImages = [
@@ -22,36 +21,53 @@ const heroImages = [
   heroImage5,
 ];
 
-const leadIndustries = [
+const industries = [
   {
     id: "immigration",
-    label: "Immigration",
+    label: "Immigration & Overseas Partnerships",
     description:
-      "Connect with prospective clients seeking immigration services and working holiday programs through verified, targeted leads.",
+      "We help immigration consultants connect their candidates with employers willing to hire and promote RCIC and immigration firms through marketing campaigns. Our employer network includes farming, hospitality, PSW, healthcare, IT, accounting, legal services, FMCG, fishing, oil and natural gas, lumber, trucking, and other sectors.",
   },
   {
     id: "education",
     label: "Education",
     description:
-      "Access high-quality international student leads to strengthen your recruitment and increase enrolments.",
+      "We connect education and co-op programs with employers, helping students access employment opportunities and build employer partnerships.",
   },
   {
     id: "automotive",
     label: "Automotive Dealerships",
     description:
-      "Connect with prospective new and pre-owned vehicle buyers and generate valuable business opportunities within the automotive industry.",
+      "We can discuss employer leads for automotive dealerships and related businesses based on your requirements and selected plan.",
   },
   {
     id: "hospitality",
     label: "Restaurants & Hospitality",
     description:
-      "Increase restaurant reservations, attract new customers, and drive revenue growth through targeted marketing and business optimization strategies.",
+      "We can provide employer leads in hospitality based on your requirements and selected plan.",
+  },
+];
+
+const servicePlans = [
+  {
+    id: "plan-a",
+    label: "Plan A",
+    title: "Employer Lead Generation",
+    description:
+      "Choose an RCIP or Non-RCIP pathway. Receive either 36 or 60 employer leads based on your selected pathway, plus add-ons.",
   },
   {
-    id: "partnerships",
-    label: "Overseas Partnerships",
+    id: "plan-b",
+    label: "Plan B",
+    title: "White-Labelled HR Services",
+    description: "White-labelled HR services delivered under your brand.",
+  },
+  {
+    id: "plan-c",
+    label: "Plan C",
+    title: "Full-Service Immigration",
     description:
-      "Expand your global reach through partnerships with licensed agents, supported by professional training and business development opportunities.",
+      "WestForce Canada handles LMIA, PNP, and work permit filing end-to-end with a dedicated case manager.",
   },
 ];
 
@@ -104,293 +120,25 @@ const ServicesPage = () => {
       </section>
 
 
-      {/* =====================================================
-          LEAD GENERATION
-      ===================================================== */}
-
-      <section className="lead-section">
-
-        <div className="services-container lead-grid">
-
+      <section className="service-plans-section">
+        <div className="services-container">
           <Reveal>
-            <div className="lead-content">
-
-              <h2>
-                Get Verified Leads
-                <span>For Your Business</span>
-              </h2>
-
-              <div className="yellow-line" />
-
-              <p className="lead-intro">
-                Accelerate your business growth with targeted, verified leads
-                and industry-specific lead generation solutions.
-              </p>
-
-              <div className="lead-industry-accordion">
-                {leadIndustries.map((industry, index) => {
-                  const isExpanded = expandedIndustry === industry.id;
-                  const triggerId = `lead-industry-trigger-${industry.id}`;
-                  const panelId = `lead-industry-panel-${industry.id}`;
-
-                  return (
-                    <article
-                      className={`lead-industry-item ${
-                        isExpanded ? "is-expanded" : ""
-                      }`}
-                      key={industry.id}
-                    >
-                      <h3 className="lead-industry-heading">
-                        <button
-                          id={triggerId}
-                          type="button"
-                          className="lead-industry-trigger"
-                          aria-expanded={isExpanded}
-                          aria-controls={panelId}
-                          onClick={() =>
-                            setExpandedIndustry(
-                              isExpanded ? null : industry.id
-                            )
-                          }
-                        >
-                          <span className="lead-industry-label">
-                            <span
-                              className="lead-industry-number"
-                              aria-hidden="true"
-                            >
-                              {String(index + 1).padStart(2, "0")}
-                            </span>
-                            {industry.label}
-                          </span>
-                          <ChevronDown
-                            className="lead-industry-chevron"
-                            size={20}
-                            aria-hidden="true"
-                          />
-                        </button>
-                      </h3>
-
-                      <div
-                        id={panelId}
-                        className="lead-industry-panel"
-                        role="region"
-                        aria-labelledby={triggerId}
-                        aria-hidden={!isExpanded}
-                      >
-                        <div className="lead-industry-panel-inner">
-                          <p>{industry.description}</p>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-
+            <div className="section-heading">
+              <h2>OUR SERVICES</h2>
+              <div className="yellow-line center" />
             </div>
           </Reveal>
 
-
-          <Reveal>
-            <div className="lead-image">
-              <img
-                src={strategyImage}
-                alt="Business strategy"
-              />
-            </div>
-          </Reveal>
-
-        </div>
-
-      </section>
-
-
-      {/* =====================================================
-          B2B STAFFING INTRO
-      ===================================================== */}
-
-      <section className="staffing-intro">
-
-        <div className="staffing-image">
-          <img
-            src={staffingImage}
-            alt="B2B staffing solutions"
-          />
-        </div>
-
-
-        <Reveal>
-
-          <div className="staffing-intro-content">
-
-            <h2>B2B STAFFING SOLUTIONS</h2>
-
-            <div className="yellow-line center" />
-
-            <h3>
-              We provide tailored B2B services to Canadian businesses and agencies, delivering practical solutions designed to support their operational, marketing, staffing, and growth needs.
-            </h3>
-
-            <p>
-              Access to a diverse pool of Employers across all
-              parts of British Columbia including Metro Vancouver,
-              Lower mainland, Tier 1, Tier 2, Vancouver Island,
-              Northern BC, Prince George, Prince Rupert, Victoria,
-              Kamloops, Kelowna, Tofino, Cranbrook.
-            </p>
-
-            <p>
-              <strong>
-                Lead generation and initial communication
-              </strong>
-            </p>
-
-            <p>
-              Provide necessary documents like Business License
-              Numbers, Tax Returns, and employees on payroll to
-              ensure the lead is authentic. Collaborations available
-              across multiple industries like IT, Construction,
-              Manufacturing, Hospitality, Accounting, Leisure,
-              among others.
-            </p>
-
-            <p>
-              Marketers with magnifier research marketing
-              opportunities chart. Marketing research, marketing
-              analysis, market opportunities and problems concept.
-            </p>
-
+          <div className="service-plans-grid">
+            {servicePlans.map((plan) => (
+              <article className="service-plan-card" key={plan.id}>
+                <p className="service-plan-label">{plan.label}</p>
+                <h3>{plan.title}</h3>
+                <p>{plan.description}</p>
+              </article>
+            ))}
           </div>
-
-        </Reveal>
-
-      </section>
-
-
-      {/* =====================================================
-          B2B STAFFING SERVICES
-      ===================================================== */}
-
-      <section className="staffing-services">
-
-        <Reveal>
-
-          <div className="staffing-services-content">
-
-            <h2>B2B STAFFING SOLUTIONS</h2>
-
-            <div className="yellow-line center" />
-
-            <h3>
-              Once you sign up with us, you will have access
-              to the following WestForce services
-            </h3>
-
-            <ul className="service-check-list">
-
-              <li>
-                <span>✓</span>
-                <p>
-                  Searching the most eligible employer or
-                  industry for your client
-                </p>
-              </li>
-
-              <li>
-                <span>✓</span>
-                <p>
-                  Assisting you in finding the right position
-                  for your candidate
-                </p>
-              </li>
-
-              <li>
-                <span>✓</span>
-                <p>
-                  Arranging a meeting with the employer
-                </p>
-              </li>
-
-              <li>
-                <span>✓</span>
-                <p>
-                  Providing documentation of employers after
-                  subsequent interaction
-                </p>
-              </li>
-
-              <li>
-                <span>✓</span>
-                <p>
-                  Workshop on helping your client connect with
-                  your employer
-                </p>
-              </li>
-
-              <li>
-                <span>✓</span>
-                <p>
-                  Assisting in developing a relationship with
-                  your employer through events, networking,
-                  and interaction
-                </p>
-              </li>
-
-            </ul>
-
-            <p className="staffing-bottom-text">
-              Customer feedback analysis, lead generation,
-              satisfaction and loyalty analysis, customer
-              retention increasing, marketing tools concept.
-            </p>
-
-          </div>
-
-        </Reveal>
-
-
-        <div className="staffing-services-image">
-
-          <img
-            src={campusImage}
-            alt="Business partnership"
-          />
-
         </div>
-
-      </section>
-
-
-      {/* =====================================================
-          CAMPUS CONNECT
-      ===================================================== */}
-
-      <section
-        className="campus-section"
-        style={{
-          backgroundImage: `url(${campusImage})`,
-        }}
-      >
-
-        <div className="campus-overlay" />
-
-        <div className="services-container campus-content">
-
-          <Reveal>
-
-            <h2>CAMPUS CONNECT</h2>
-
-            <div className="yellow-line" />
-
-            <p>
-              Networking events with your organization and
-              new graduates interested in your industry.
-              Inspire them to build careers with your company.
-            </p>
-
-          </Reveal>
-
-        </div>
-
       </section>
 
 
@@ -761,6 +509,266 @@ const ServicesPage = () => {
         </div>
 
       </section>
+
+
+      <section className="industries-section">
+        <div className="services-container">
+          <Reveal>
+            <div className="section-heading">
+              <h2>INDUSTRIES WE SERVE</h2>
+              <div className="yellow-line center" />
+              <p>
+                We can provide up to 10 employers per month, based on your
+                requirements and selected plan.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="industries-list">
+            {industries.map((industry, index) => {
+              const isExpanded = expandedIndustry === industry.id;
+              const triggerId = `industry-trigger-${industry.id}`;
+              const panelId = `industry-panel-${industry.id}`;
+
+              return (
+                <article
+                  className={`industry-item ${
+                    isExpanded ? "is-expanded" : ""
+                  }`}
+                  key={industry.id}
+                >
+                  <h3 className="industry-heading">
+                    <button
+                      id={triggerId}
+                      type="button"
+                      className="industry-trigger"
+                      aria-expanded={isExpanded}
+                      aria-controls={panelId}
+                      onClick={() =>
+                        setExpandedIndustry(
+                          isExpanded ? null : industry.id
+                        )
+                      }
+                    >
+                      <span className="industry-label">
+                        <span className="industry-number" aria-hidden="true">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        {industry.label}
+                      </span>
+                      <ChevronDown
+                        className="industry-chevron"
+                        size={20}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </h3>
+                  <div
+                    id={panelId}
+                    className="industry-panel"
+                    role="region"
+                    aria-labelledby={triggerId}
+                    aria-hidden={!isExpanded}
+                  >
+                    <p>{industry.description}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+
+      {/* =====================================================
+          B2B STAFFING INTRO
+      ===================================================== */}
+
+      <section className="staffing-intro">
+
+        <div className="staffing-image">
+          <img
+            src={staffingImage}
+            alt="B2B staffing solutions"
+          />
+        </div>
+
+
+        <Reveal>
+
+          <div className="staffing-intro-content">
+
+            <h2>B2B STAFFING SOLUTIONS</h2>
+
+            <div className="yellow-line center" />
+
+            <h3>
+              We provide tailored B2B services to Canadian businesses and agencies, delivering practical solutions designed to support their operational, marketing, staffing, and growth needs.
+            </h3>
+
+            <p>
+              Access to a diverse pool of Employers across all
+              parts of British Columbia including Metro Vancouver,
+              Lower mainland, Tier 1, Tier 2, Vancouver Island,
+              Northern BC, Prince George, Prince Rupert, Victoria,
+              Kamloops, Kelowna, Tofino, Cranbrook.
+            </p>
+
+            <p>
+              <strong>
+                Lead generation and initial communication
+              </strong>
+            </p>
+
+            <p>
+              Provide necessary documents like Business License
+              Numbers, Tax Returns, and employees on payroll to
+              ensure the lead is authentic. Collaborations available
+              across multiple industries like IT, Construction,
+              Manufacturing, Hospitality, Accounting, Leisure,
+              among others.
+            </p>
+
+            <p>
+              Marketers with magnifier research marketing
+              opportunities chart. Marketing research, marketing
+              analysis, market opportunities and problems concept.
+            </p>
+
+          </div>
+
+        </Reveal>
+
+      </section>
+
+
+      {/* =====================================================
+          B2B STAFFING SERVICES
+      ===================================================== */}
+
+      <section className="staffing-services">
+
+        <Reveal>
+
+          <div className="staffing-services-content">
+
+            <h2>B2B STAFFING SOLUTIONS</h2>
+
+            <div className="yellow-line center" />
+
+            <h3>
+              Once you sign up with us, you will have access
+              to the following WestForce services
+            </h3>
+
+            <ul className="service-check-list">
+
+              <li>
+                <span>✓</span>
+                <p>
+                  Searching the most eligible employer or
+                  industry for your client
+                </p>
+              </li>
+
+              <li>
+                <span>✓</span>
+                <p>
+                  Assisting you in finding the right position
+                  for your candidate
+                </p>
+              </li>
+
+              <li>
+                <span>✓</span>
+                <p>
+                  Arranging a meeting with the employer
+                </p>
+              </li>
+
+              <li>
+                <span>✓</span>
+                <p>
+                  Providing documentation of employers after
+                  subsequent interaction
+                </p>
+              </li>
+
+              <li>
+                <span>✓</span>
+                <p>
+                  Workshop on helping your client connect with
+                  your employer
+                </p>
+              </li>
+
+              <li>
+                <span>✓</span>
+                <p>
+                  Assisting in developing a relationship with
+                  your employer through events, networking,
+                  and interaction
+                </p>
+              </li>
+
+            </ul>
+
+            <p className="staffing-bottom-text">
+              Customer feedback analysis, lead generation,
+              satisfaction and loyalty analysis, customer
+              retention increasing, marketing tools concept.
+            </p>
+
+          </div>
+
+        </Reveal>
+
+
+        <div className="staffing-services-image">
+
+          <img
+            src={campusImage}
+            alt="Business partnership"
+          />
+
+        </div>
+
+      </section>
+
+
+      {/* =====================================================
+          CAMPUS CONNECT
+      ===================================================== */}
+
+      <section
+        className="campus-section"
+        style={{
+          backgroundImage: `url(${campusImage})`,
+        }}
+      >
+
+        <div className="campus-overlay" />
+
+        <div className="services-container campus-content">
+
+          <Reveal>
+
+            <h2>CAMPUS CONNECT</h2>
+
+            <div className="yellow-line" />
+
+            <p>
+              Networking events with your organization and
+              new graduates interested in your industry.
+              Inspire them to build careers with your company.
+            </p>
+
+          </Reveal>
+
+        </div>
+
+      </section>
+
 
 
       {/* =====================================================

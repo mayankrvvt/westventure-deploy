@@ -184,6 +184,37 @@
   line-height: 1.5;
 }
 
+.contact-page .contact-phone-list {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.45rem 1rem;
+}
+
+.contact-page .contact-phone-detail {
+  padding-left: calc(27px + 1.2rem);
+}
+
+.contact-page .contact-phone-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text-900);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.contact-page .contact-phone-list svg {
+  flex: 0 0 auto;
+  color: var(--sand-400);
+}
+
+.contact-page .contact-phone-list a:hover {
+  color: var(--brass-600);
+}
+
 /* =========================================
    FORM
    ========================================= */
@@ -350,6 +381,10 @@
 
   .contact-page .contact-submit {
     width: 100%;
+  }
+
+  .contact-page .contact-phone-list {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { MapPin, Phone, Mail } from "lucide-react";
 
 import ImageSlideshow from "../../components/ImageSlideshow";
+import { siteConfig } from "../../constants/siteConfig";
 import { submitContactRequest } from "../../services/contactService";
 
 import heroImg0 from "../../assets/images/hero/img.jpg";
@@ -148,16 +149,20 @@ export default function Contact() {
             </div>
 
             {/* Phone */}
-            <div className="contact-detail-item">
-              <Phone
-                size={27}
-                className="contact-detail-icon"
-              />
-
+            <div className="contact-detail-item contact-phone-detail">
               <div>
                 <h4>CUSTOMER CARE:</h4>
-                <p>+1 (778) 957-2433</p>
-                <p>+1 (672) 258-7652</p>
+                <div className="contact-phone-list">
+                  {siteConfig.phoneNumbers.map((phone) => (
+                    <a
+                      key={phone}
+                      href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                    >
+                      <Phone size={16} aria-hidden="true" />
+                      {phone}
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
 

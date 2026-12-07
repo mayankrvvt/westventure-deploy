@@ -133,155 +133,147 @@
 
 
 /* =========================================================
-   LEAD GENERATION
+   SERVICE PLANS
 ========================================================= */
 
-.lead-section {
-  padding: 105px 0 100px;
+.service-plans-section {
+  padding: 85px 0 70px;
   background: var(--paper-100);
 }
 
-.lead-grid {
+.service-plans-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  align-items: start;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
 }
 
-.lead-content h2 {
-  margin: 0;
+.service-plan-card {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brass-500);
+  background: var(--paper-200);
+}
+
+.service-plan-card .service-plan-label {
+  margin: 0 0 16px;
+  color: var(--brass-600);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.service-plan-card h3 {
+  margin: 0 0 14px;
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 5vw, 3.6rem);
-  line-height: 1.1;
-  font-weight: 400;
-  letter-spacing: -0.005em;
+  font-size: 25px;
+  line-height: 1.2;
   color: var(--ink-900);
 }
 
-.lead-content h2 span {
-  display: block;
-  color: var(--brass-600);
-}
-
-.lead-intro {
-  font-family: var(--font-body);
-  font-size: 1.05rem;
+.service-plan-card > p:last-child {
+  margin: 0;
+  font-size: 16px;
   line-height: 1.7;
   color: var(--text-600);
-  margin-bottom: 28px;
 }
 
-.lead-industry-accordion {
+/* =========================================================
+   INDUSTRIES
+========================================================= */
+
+.industries-section {
+  padding: 75px 0 90px;
+  background: var(--paper-200);
+}
+
+.industries-list {
   border-top: 1px solid var(--line);
 }
 
-.lead-industry-item {
+.industry-item {
   border-bottom: 1px solid var(--line);
 }
 
-.lead-industry-heading {
+.industry-heading {
   margin: 0;
 }
 
-.lead-industry-trigger {
+.industry-trigger {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.1rem 0.25rem;
+  padding: 21px 8px;
   border: 0;
   background: transparent;
   color: var(--ink-900);
   text-align: left;
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: 19px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    color 0.25s ease,
-    padding 0.25s ease;
+  transition: color 0.25s ease;
 }
 
-.lead-industry-trigger:hover,
-.lead-industry-item.is-expanded .lead-industry-trigger {
-  padding-right: 0.75rem;
-  padding-left: 0.75rem;
+.industry-trigger:hover,
+.industry-item.is-expanded .industry-trigger {
   color: var(--brass-600);
 }
 
-.lead-industry-label {
+.industry-trigger:focus-visible {
+  outline: 2px solid var(--brass-600);
+  outline-offset: -2px;
+}
+
+.industry-label {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 18px;
 }
 
-.lead-industry-number {
+.industry-number {
   color: var(--brass-600);
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: 15px;
   font-weight: 600;
 }
 
-.lead-industry-chevron {
+.industry-chevron {
   flex: 0 0 auto;
   color: var(--brass-600);
-  transition:
-    transform 0.35s cubic-bezier(0.2, 0.75, 0.25, 1),
-    color 0.25s ease;
+  transition: transform 0.3s ease;
 }
 
-.lead-industry-item.is-expanded .lead-industry-chevron {
+.industry-item.is-expanded .industry-chevron {
   transform: rotate(180deg);
 }
 
-.lead-industry-panel {
+.industry-panel {
   max-height: 0;
   overflow: hidden;
   opacity: 0;
   transform: translateY(-4px);
   transition:
-    max-height 0.4s cubic-bezier(0.2, 0.75, 0.25, 1),
+    max-height 0.35s ease,
     opacity 0.25s ease,
-    transform 0.35s ease;
+    transform 0.3s ease;
 }
 
-.lead-industry-item.is-expanded .lead-industry-panel {
-  max-height: 24rem;
+.industry-item.is-expanded .industry-panel {
+  max-height: 40rem;
   opacity: 1;
   transform: translateY(0);
 }
 
-.lead-industry-panel-inner {
-  min-height: 0;
-}
-
-.lead-industry-panel p {
+.industry-panel p {
+  max-width: 760px;
   margin: 0;
-  padding: 0.1rem 2.5rem 1.25rem 3rem;
-  font-family: var(--font-body);
-  font-size: 0.98rem;
+  padding: 0 2.5rem 1.25rem 3rem;
+  font-size: 16px;
   line-height: 1.7;
   color: var(--text-600);
-}
-
-.lead-image {
-  width: 100%;
-  height: 560px;
-  overflow: hidden;
-  border-radius: var(--radius-md);
-}
-
-.lead-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.7s var(--ease);
-}
-
-.lead-image:hover img {
-  transform: scale(1.035);
 }
 
 
@@ -650,9 +642,9 @@
     transform: none;
   }
 
-  .lead-industry-trigger,
-  .lead-industry-chevron,
-  .lead-industry-panel {
+  .industry-trigger,
+  .industry-chevron,
+  .industry-panel {
     transition: none;
   }
 }
@@ -667,13 +659,13 @@
     width: min(1100px, calc(100% - 50px));
   }
 
-  .lead-grid {
-    gap: 45px;
-  }
-
   .staffing-intro-content,
   .staffing-services-content {
     padding: 55px 45px;
+  }
+
+  .service-plans-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .pricing-grid {
@@ -689,16 +681,12 @@
     width: calc(100% - 40px);
   }
 
-  .lead-grid {
+  .staffing-intro,
+  .staffing-services {
     grid-template-columns: 1fr;
   }
 
-  .lead-image {
-    height: 450px;
-  }
-
-  .staffing-intro,
-  .staffing-services {
+  .service-plans-grid {
     grid-template-columns: 1fr;
   }
 
@@ -737,22 +725,28 @@
     font-size: 52px;
   }
 
-  .lead-section {
-    padding: 65px 0;
+  .service-plans-section {
+    padding: 65px 0 50px;
   }
 
-  .lead-content h2 {
-    font-size: 40px;
+  .service-plan-card {
+    padding: 26px 22px;
   }
 
-  .lead-industry-panel p {
-    padding-right: 0;
-    padding-left: 2.75rem;
-    font-size: 16px;
+  .industries-section {
+    padding: 60px 0 70px;
   }
 
-  .lead-image {
-    height: 330px;
+  .industry-trigger {
+    font-size: 17px;
+  }
+
+  .industry-label {
+    gap: 12px;
+  }
+
+  .industry-panel p {
+    padding-left: 2.2rem;
   }
 
   .staffing-intro-content,

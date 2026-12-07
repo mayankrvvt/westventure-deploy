@@ -1,4 +1,5 @@
 import ImageSlideshow from "../../components/ImageSlideshow";
+import RotatingHeadline from "../../components/RotatingHeadline";
 import heroImg0 from "../../assets/images/hero/img.jpg";
 import heroImg1 from "../../assets/images/hero/img1.jpg";
 import heroImg2 from "../../assets/images/hero/img2.jpg";
@@ -14,6 +15,12 @@ const heroImages = [
   { src: heroImg4, alt: "West Ventures marketing planning session" },
 ];
 
+const heroHeadlines = [
+  "Your growth partner: we connect Canadian businesses with the people and markets that move them forward.",
+  "Qualified employer leads for immigration firms. Qualified talent pipelines for Canadian employers.",
+  "The direct link between Canadian employers and the immigration experts who help them hire.",
+];
+
 export default function Hero() {
   return (
     <section id="home" className="hero">
@@ -23,9 +30,11 @@ export default function Hero() {
       <div className="container hero-grid">
         <div className="hero-copy">
           <p className="eyebrow">Employer lead generation for immigration firms</p>
-          <h1 className="hero-title">
-            Meet the employers who can move your clients forward.
-          </h1>
+          <RotatingHeadline
+            texts={heroHeadlines}
+            interval={5500}
+            className="hero-title"
+          />
           <p className="hero-subtitle">
             We help Canadian immigration firms connect with employers through
             targeted research, introductions, and coordination—so your team can
