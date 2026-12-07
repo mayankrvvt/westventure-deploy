@@ -1,6 +1,6 @@
 .lead-capture-home {
   padding: 110px 0;
-  background: #f7f7f4;
+  background: #fff8e6;
 }
 
 .lead-capture-home-box {
@@ -9,12 +9,14 @@
   gap: 70px;
   align-items: center;
 
-  background: #1b1b1b;
-  color: #ffffff;
+  background: #ffffff;
+  color: #1b1b1b;
 
   border-radius: 28px;
   padding: 65px;
   overflow: hidden;
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  box-shadow: 0 20px 60px rgba(17, 17, 17, 0.08);
 
   position: relative;
 }
@@ -34,7 +36,7 @@
 
   background: radial-gradient(
     circle,
-    rgba(242, 168, 29, 0.2),
+    rgba(242, 168, 29, 0.12),
     transparent 70%
   );
 
@@ -49,7 +51,7 @@
 }
 
 .lead-capture-home-eyebrow {
-  color: #f2a81d;
+  color: #8a5b00;
 
   font-size: 12px;
   font-weight: 800;
@@ -72,7 +74,7 @@
 }
 
 .lead-capture-home-copy p {
-  color: #c9c9c4;
+  color: #5d584d;
 
   font-size: 16px;
 
@@ -92,7 +94,7 @@
 
   margin-top: 30px;
 
-  color: #f2a81d;
+  color: #8a5b00;
 
   font-size: 13px;
 }
@@ -129,13 +131,13 @@
 
   padding: 0 16px;
 
-  border: 1px solid #3c3c3c;
+  border: 1px solid #d5d3cb;
 
   border-radius: 11px;
 
-  background: #242424;
+  background: #fff8e6;
 
-  color: #ffffff;
+  color: #1b1b1b;
 
   outline: none;
 
@@ -150,7 +152,7 @@
 }
 
 .lead-capture-home-form input::placeholder {
-  color: #898989;
+  color: #686868;
 }
 
 .lead-capture-home-form select {
@@ -161,13 +163,13 @@
 .lead-capture-home-form select:focus {
   border-color: #f2a81d;
 
-  background: #292929;
+  background: #ffffff;
 
   box-shadow: 0 0 0 3px rgba(242, 168, 29, 0.1);
 }
 
 .lead-capture-home-field span {
-  color: #ff9d9d;
+  color: #a13224;
 
   font-size: 12px;
 
@@ -237,7 +239,7 @@
 /* NOTE */
 
 .lead-capture-home-note {
-  color: #858585;
+  color: #666666;
 
   font-size: 11px;
 
@@ -265,13 +267,13 @@
 
   gap: 18px;
 
-  color: #22c55e;
+  color: #15803d;
 }
 
 .lead-capture-home-success p {
   max-width: 330px;
 
-  color: #86efac;
+  color: #166534;
 
   line-height: 1.6;
 
@@ -279,11 +281,11 @@
 }
 
 .lead-capture-home-secondary {
-  border: 1px solid #444;
+  border: 1px solid #c9c7c0;
 
   background: transparent;
 
-  color: #ffffff;
+  color: #1b1b1b;
 
   padding: 11px 18px;
 
@@ -295,9 +297,9 @@
 }
 
 .lead-capture-home-secondary:hover {
-  border-color: #f2a81d;
+  border-color: #8a5b00;
 
-  color: #f2a81d;
+  color: #8a5b00;
 }
 
 /* ERROR */
@@ -305,11 +307,11 @@
 .lead-capture-home-error {
   padding: 11px 13px;
 
-  border: 1px solid rgba(255, 100, 100, 0.4);
+  border: 1px solid #c96b5e;
 
-  background: rgba(255, 70, 70, 0.08);
+  background: #fff2f0;
 
-  color: #ffaaaa;
+  color: #a13224;
 
   border-radius: 9px;
 

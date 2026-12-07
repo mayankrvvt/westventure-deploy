@@ -97,7 +97,7 @@ export default function App() {
       {/* Section rail - Home page only */}
       {isHomePage && <SectionRail />}
 
-      {!isAdminCareersPage && !isAdminLoginPage && !isAdminLeadsPage && !isLeadPortalPage && <Footer />}
+      {!isAdminCareersPage && !isAdminLoginPage && !isAdminLeadsPage && <Footer />}
 
       {!isAdminCareersPage && !isAdminLoginPage && !isAdminLeadsPage && !isLeadPortalPage && <ChatWidget />}
     </div>

@@ -4,8 +4,8 @@
 
 .careers-page {
   width: 100%;
-  background: #f2eee4;
-  color: #111111;
+  background: var(--paper-100);
+  color: var(--text-900);
 }
 
 /* =========================================
@@ -22,7 +22,7 @@
   justify-content: center;
 
   overflow: hidden;
-  background: #111111;
+  background: var(--paper-100);
 }
 
 /* =========================================
@@ -73,7 +73,7 @@
 
   z-index: 1;
 
-  background: rgba(17, 17, 17, 0.58);
+  background: var(--hero-overlay);
 }
 
 /* =========================================
@@ -97,13 +97,13 @@
 
   padding: 80px 20px;
 
-  color: #ffffff;
+  color: var(--text-inverse);
 }
 
 .careers-hero-content h1 {
   margin: 0 0 22px;
 
-  color: #ffffff;
+  color: var(--text-inverse);
 
   font-family: Georgia, "Times New Roman", serif;
 
@@ -126,7 +126,7 @@
 
   gap: 12px;
 
-  color: #ffffff;
+  color: var(--text-inverse);
 
   font-size: 14px;
 
@@ -153,7 +153,7 @@
 
 .careers-content {
   padding: 110px 0;
-  background: #f2eee4;
+  background: var(--paper-100);
 }
 
 .careers-content .container {
@@ -168,7 +168,7 @@
 .careers-heading .eyebrow {
   margin: 0 0 20px;
 
-  color: #c98600;
+  color: var(--brass-600);
 
   font-size: 14px;
 
@@ -180,7 +180,7 @@
 .careers-heading h2 {
   margin: 0 0 25px;
 
-  color: #111111;
+  color: var(--text-900);
 
   font-family: Georgia, "Times New Roman", serif;
 
@@ -196,7 +196,7 @@
 
   margin: 0;
 
-  color: #5d584d;
+  color: var(--text-600);
 
   font-size: 20px;
 
@@ -218,7 +218,7 @@
 .careers-jobs h3 {
   margin: 0 0 12px;
 
-  color: #111111;
+  color: var(--text-900);
 
   font-family: Georgia, "Times New Roman", serif;
 
@@ -230,7 +230,7 @@
 .careers-jobs p {
   margin: 0;
 
-  color: #5d584d;
+  color: var(--text-600);
 
   font-size: 18px;
 
@@ -278,8 +278,8 @@
 
 .careers-page {
   width: 100%;
-  background: #f2eee4;
-  color: #111111;
+  background: var(--paper-100);
+  color: var(--text-900);
 }
 
 /* =========================================
@@ -296,7 +296,7 @@
   justify-content: center;
 
   overflow: hidden;
-  background: #111111;
+  background: var(--paper-100);
 }
 
 /* Background slideshow */
@@ -337,7 +337,7 @@
   inset: 0;
   z-index: 1;
 
-  background: rgba(17, 17, 17, 0.55);
+  background: var(--hero-overlay);
 }
 
 /* Hero text */
@@ -356,13 +356,13 @@
 
   padding: 80px 20px;
 
-  color: #ffffff;
+  color: var(--text-inverse);
 }
 
 .careers-hero-content h1 {
   margin: 0 0 22px;
 
-  color: #ffffff;
+  color: var(--text-inverse);
 
   font-family: Georgia, "Times New Roman", serif;
 
@@ -383,7 +383,7 @@
 
   gap: 12px;
 
-  color: #ffffff;
+  color: var(--text-inverse);
 
   font-size: 14px;
   font-weight: 600;
@@ -407,7 +407,7 @@
 
 .careers-content {
   padding: 110px 0;
-  background: #f2eee4;
+  background: var(--paper-100);
 }
 
 .careers-content .container {
@@ -422,7 +422,7 @@
 .careers-heading .eyebrow {
   margin: 0 0 20px;
 
-  color: #c98600;
+  color: var(--brass-600);
 
   font-size: 14px;
   font-weight: 700;
@@ -433,7 +433,7 @@
 .careers-heading h2 {
   margin: 0 0 25px;
 
-  color: #111111;
+  color: var(--text-900);
 
   font-family: Georgia, "Times New Roman", serif;
 
@@ -448,7 +448,7 @@
 
   margin: 0;
 
-  color: #5d584d;
+  color: var(--text-600);
 
   font-size: 20px;
   line-height: 1.7;
@@ -468,7 +468,7 @@
 .careers-jobs h3 {
   margin: 0 0 12px;
 
-  color: #111111;
+  color: var(--text-900);
 
   font-family: Georgia, "Times New Roman", serif;
 
@@ -479,7 +479,7 @@
 .careers-jobs p {
   margin: 0;
 
-  color: #5d584d;
+  color: var(--text-600);
 
   font-size: 18px;
   line-height: 1.6;

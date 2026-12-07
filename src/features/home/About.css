@@ -42,8 +42,8 @@
 
   padding: 70px 0;
 
-  background: var(--ink-900);
-  color: var(--text-inverse);
+  background: var(--paper-100);
+  color: var(--text-900);
   overflow: hidden;
   isolation: isolate;
 }
@@ -108,7 +108,7 @@
   width: 45px;
   height: 1px;
 
-  background: rgba(242, 238, 228, 0.35);
+  background: rgba(255, 255, 255, 0.35);
 }
 
 
@@ -156,11 +156,7 @@
   inset: 0;
   z-index: -2;
 
-  background:
-    linear-gradient(
-      rgba(17, 17, 17, 0.68),
-      rgba(17, 17, 17, 0.72)
-    );
+  background: var(--hero-overlay);
 
   pointer-events: none;
 }
@@ -289,7 +285,7 @@
 }
 
 .about-light-stat-number {
-  color: var(--brass-500);
+  color: var(--brass-600);
 
   font-family: var(--font-display);
 
@@ -478,9 +474,9 @@
 .about-stats-dark {
   padding: 7rem 0;
 
-  background: var(--ink-900);
+  background: var(--paper-200);
 
-  color: var(--text-inverse);
+  color: var(--text-900);
 }
 
 .about-dark-stats-grid {
@@ -501,12 +497,7 @@
 
   text-align: center;
 
-  border-right: 1px solid rgba(
-    244,
-    242,
-    234,
-    0.15
-  );
+  border-right: 1px solid var(--line);
 }
 
 .about-dark-stat:last-child {
@@ -518,7 +509,7 @@
 
   margin-bottom: 1.5rem;
 
-  color: var(--brass-500);
+  color: var(--brass-600);
 
   font-family: var(--font-display);
 
@@ -532,7 +523,7 @@
 }
 
 .about-dark-number {
-  color: var(--text-inverse);
+  color: var(--text-900);
 
   font-family: var(--font-display);
 
@@ -552,7 +543,7 @@
 .about-dark-label {
   margin-top: 1.5rem;
 
-  color: var(--brass-500);
+  color: var(--brass-600);
 
   font-family: var(--font-body);
 
@@ -822,7 +813,7 @@
     border-right: none;
 
     border-bottom: 1px solid
-      rgba(242, 238, 228, 0.15);
+      var(--line);
   }
 
   .about-dark-stat:last-child {

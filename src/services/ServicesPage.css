@@ -69,7 +69,7 @@
 .services-hero-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(17, 17, 17, 0.86);
+  background: var(--hero-overlay);
 }
 
 .services-hero-content {
@@ -104,7 +104,7 @@
 }
 
 .breadcrumb-arrow {
-  color: rgba(242, 238, 228, 0.55);
+  color: rgba(255, 255, 255, 0.55);
   font-size: 21px;
 }
 
@@ -399,7 +399,7 @@
 }
 
 .service-check-list span {
-  color: var(--brass-500);
+  color: var(--brass-600);
   font-size: 21px;
   font-weight: 700;
 }
@@ -453,7 +453,7 @@
 .campus-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(17, 17, 17, 0.90);
+  background: var(--hero-overlay);
 }
 
 .campus-content {
@@ -475,7 +475,7 @@
   margin: 0;
   font-size: 23px;
   line-height: 1.7;
-  color: rgba(242, 238, 228, 0.85);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 
@@ -536,8 +536,8 @@
 
 .price-card-top {
   min-height: 190px;
-  background: var(--ink-800);
-  color: var(--text-inverse);
+  background: var(--brass-500);
+  color: var(--ink-900);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -559,7 +559,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--brass-500);
+  color: var(--brass-600);
   margin-top: 2px;
 }
 

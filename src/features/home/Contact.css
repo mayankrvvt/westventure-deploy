@@ -26,18 +26,18 @@
   /* Existing image in src/assets/images/hero/ */
   background:
     linear-gradient(
-      rgba(17, 17, 17, 0.55),
-      rgba(17, 17, 17, 0.55)
+      var(--hero-overlay),
+      var(--hero-overlay)
     ),
     url("../../assets/images/hero/img.jpg") center / cover no-repeat;
 
-  background-color: #171717;
+  background-color: #ffffff;
 }
 
 .contact-page .contact-hero-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.18);
+  background: transparent;
   pointer-events: none;
 }
 
@@ -263,8 +263,8 @@
 
   padding: 0.9rem 2rem;
 
-  background: var(--ink-800);
-  color: var(--text-inverse);
+  background: var(--brass-500);
+  color: var(--ink-900);
 
   font-family: var(--font-body);
   font-size: 0.8rem;

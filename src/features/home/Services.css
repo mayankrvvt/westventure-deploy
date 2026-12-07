@@ -37,8 +37,8 @@
   height: 3rem;
   margin-bottom: 1.5rem;
   border-radius: 50%;
-  background: var(--ink-900);
-  color: var(--brass-500);
+  background: var(--brass-500);
+  color: var(--ink-900);
 }
 
 .home-employer-service-card h3 {

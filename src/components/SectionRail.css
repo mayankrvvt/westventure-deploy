@@ -10,7 +10,7 @@
   gap: 1.1rem;
   padding: 1.1rem 0.7rem;
   border-radius: 999px;
-  background: rgba(242, 238, 228, 0.85);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(6px);
   box-shadow: 0 8px 24px rgba(17, 17, 17, 0.12);
 }

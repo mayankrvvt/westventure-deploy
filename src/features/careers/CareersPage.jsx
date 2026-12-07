@@ -55,7 +55,7 @@ export default function CareersPage() {
           justify-content: center;
 
           overflow: hidden;
-          background: var(--ink-900);
+          background: var(--paper-100);
         }
 
         /* Background images */
@@ -94,7 +94,7 @@ export default function CareersPage() {
           transform: scale(1);
         }
 
-        /* Dark overlay */
+        /* Shared image tint keeps the hero text readable over the slides. */
 
         .careers-hero-overlay {
           position: absolute;
@@ -102,7 +102,7 @@ export default function CareersPage() {
 
           z-index: 1;
 
-          background: rgba(17, 17, 17, 0.55);
+          background: var(--hero-overlay);
         }
 
         /* Hero content */

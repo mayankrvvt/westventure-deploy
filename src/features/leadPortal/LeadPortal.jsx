@@ -192,35 +192,6 @@ export default function LeadPortal() {
         </div>
       </section>
 
-      {/* =====================================================
-          FOOTER
-      ====================================================== */}
-
-      <footer className="lead-footer">
-        <div className="lead-wrap lead-footer-inner">
-
-          <div className="lead-brands">
-
-            <span className="lead-west">
-              WestVentures
-            </span>
-
-            <span> × </span>
-
-            <span className="lead-gateway">
-              WestForce Canada
-            </span>
-
-          </div>
-
-          <div className="lead-footer-meta">
-            Employer Referral & HR Consulting ·
-            Full-Service Immigration · BC & Alberta
-          </div>
-
-        </div>
-      </footer>
-
     </div>
   );
 }
