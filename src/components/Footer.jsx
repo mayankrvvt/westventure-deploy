@@ -16,12 +16,14 @@ export default function Footer() {
               <div className="footer-phone-grid">
                 {siteConfig.phoneNumbers.map((phone) => (
                   <a
-                    key={phone}
+                    key={phone.number}
                     className="footer-phone-link"
-                    href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                    href={`tel:${phone.number.replace(/[^\d+]/g, "")}`}
                   >
                     <Phone size={16} aria-hidden="true" />
-                    {phone}
+                    <span>
+                      {phone.number} ({phone.label})
+                    </span>
                   </a>
                 ))}
               </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Menu, X } from "lucide-react";
+import { Menu, Phone, X } from "lucide-react";
 
 import { siteConfig } from "../constants/siteConfig";
 import { classNames } from "../utils/classNames";
@@ -277,11 +277,20 @@ export default function Navbar() {
               CONTACT DETAILS
           ================================================= */}
 
-          <p className="navbar-drawer-contact">
-            {siteConfig.phone}
-            {" · "}
-            {siteConfig.email}
-          </p>
+          <div className="navbar-drawer-contact">
+            {siteConfig.phoneNumbers.map((phone) => (
+              <a
+                key={phone.number}
+                href={`tel:${phone.number.replace(/[^\d+]/g, "")}`}
+              >
+                <Phone size={14} aria-hidden="true" />
+                <span>
+                  {phone.number} ({phone.label})
+                </span>
+              </a>
+            ))}
+            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+          </div>
 
         </div>
       )}

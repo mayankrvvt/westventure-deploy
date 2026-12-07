@@ -82,8 +82,8 @@ export default function LeadPortal() {
           <div className="lead-stats">
 
             <Stat
-              number="3"
-              label="Integrated services — Plan A, B, C"
+              number="4"
+              label="Service plans — A, B, C & Enterprise"
             />
 
             <Stat
@@ -113,9 +113,8 @@ export default function LeadPortal() {
           </h2>
 
           <p className="lead-lede">
-            The Enterprise Plan brings together Plan A,
-            Plan B, and Plan C in one integrated offering.
-            Explore each service below.
+            The Enterprise Plan includes Plans A and B, with
+            optional immigration services. Explore each plan below.
           </p>
 
           <div className="lead-plan-grid">
@@ -131,17 +130,25 @@ export default function LeadPortal() {
             <Plan
               className="plan-b"
               tag="Plan B"
-              title="White-Labelled HR Services"
+              title="HR Services + Employer Leads"
               icon={<BriefcaseBusiness size={20} />}
-              text="White-labelled HR services delivered under your brand."
+              text="Plan B includes HR services and employer leads based on your requirements and selected plan."
             />
 
             <Plan
               className="plan-c"
               tag="Plan C"
-              title="Full-Service Immigration"
+              title="Plan A + Plan B + Immigration Services"
               icon={<ShieldCheck size={20} />}
-              text="WestForce Canada handles LMIA, PNP, and work permit filing end-to-end with a dedicated case manager."
+              text="Plan C combines Plan A employer lead generation and Plan B HR services with end-to-end LMIA, PNP, and work permit filing, supported by a dedicated case manager."
+            />
+
+            <Plan
+              className="plan-enterprise"
+              tag="Enterprise"
+              title="White-Labelled HR Services + Leads"
+              icon={<BriefcaseBusiness size={20} />}
+              text="White-labelled HR services for your own clients, plus employer leads. A one-year contract is required, with a minimum of three leads per month. HR services are included, and immigration services are optional. Plans A and B remain required even if you do not choose immigration services. Includes a dedicated full-time account manager and a portfolio for all your customers. All services are fully white-labelled under your company name."
             />
 
           </div>
@@ -171,8 +178,8 @@ export default function LeadPortal() {
 
             <Benefit
               number="02"
-              title="White-labelled software"
-              text="hiring, case management, and portal tools run under your brand."
+              title="Integrated recruitment tools"
+              text="hiring, case management, and portal tools support each stage of the process."
             />
 
             <Benefit

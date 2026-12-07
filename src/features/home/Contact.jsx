@@ -155,11 +155,13 @@ export default function Contact() {
                 <div className="contact-phone-list">
                   {siteConfig.phoneNumbers.map((phone) => (
                     <a
-                      key={phone}
-                      href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                      key={phone.number}
+                      href={`tel:${phone.number.replace(/[^\d+]/g, "")}`}
                     >
                       <Phone size={16} aria-hidden="true" />
-                      {phone}
+                      <span>
+                        {phone.number} ({phone.label})
+                      </span>
                     </a>
                   ))}
                 </div>

@@ -59,15 +59,23 @@ const servicePlans = [
   {
     id: "plan-b",
     label: "Plan B",
-    title: "White-Labelled HR Services",
-    description: "White-labelled HR services delivered under your brand.",
+    title: "HR Services + Employer Leads",
+    description:
+      "Plan B includes HR services and employer leads based on your requirements and selected plan.",
   },
   {
     id: "plan-c",
     label: "Plan C",
-    title: "Full-Service Immigration",
+    title: "Plan A + Plan B + Immigration Services",
     description:
-      "WestForce Canada handles LMIA, PNP, and work permit filing end-to-end with a dedicated case manager.",
+      "Plan C combines Plan A employer lead generation and Plan B HR services with end-to-end LMIA, PNP, and work permit filing, supported by a dedicated case manager.",
+  },
+  {
+    id: "enterprise",
+    label: "Enterprise Plan",
+    title: "White-Labelled HR Services + Leads",
+    description:
+      "White-labelled HR services for your own clients, plus employer leads. A one-year contract is required, with a minimum of three leads per month. HR services are included, and immigration services are optional. Plans A and B remain required even if you do not choose immigration services. The Enterprise Plan includes a dedicated full-time account manager and a portfolio for all your customers. All services are fully white-labelled under your company name.",
   },
 ];
 
