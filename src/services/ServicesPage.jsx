@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import "./ServicesPage.css";
 
 import Reveal from "../components/Reveal";
@@ -21,8 +22,42 @@ const heroImages = [
   heroImage5,
 ];
 
+const leadIndustries = [
+  {
+    id: "immigration",
+    label: "Immigration",
+    description:
+      "Connect with prospective clients seeking immigration services and working holiday programs through verified, targeted leads.",
+  },
+  {
+    id: "education",
+    label: "Education",
+    description:
+      "Access high-quality international student leads to strengthen your recruitment and increase enrolments.",
+  },
+  {
+    id: "automotive",
+    label: "Automotive Dealerships",
+    description:
+      "Connect with prospective new and pre-owned vehicle buyers and generate valuable business opportunities within the automotive industry.",
+  },
+  {
+    id: "hospitality",
+    label: "Restaurants & Hospitality",
+    description:
+      "Increase restaurant reservations, attract new customers, and drive revenue growth through targeted marketing and business optimization strategies.",
+  },
+  {
+    id: "partnerships",
+    label: "Overseas Partnerships",
+    description:
+      "Expand your global reach through partnerships with licensed agents, supported by professional training and business development opportunities.",
+  },
+];
+
 const ServicesPage = () => {
   const [currentHeroImage, setCurrentHeroImage] = useState(0);
+  const [expandedIndustry, setExpandedIndustry] = useState("immigration");
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -88,45 +123,67 @@ const ServicesPage = () => {
               <div className="yellow-line" />
 
               <p className="lead-intro">
-                We provide lead generation services for:
+                Accelerate your business growth with targeted, verified leads
+                and industry-specific lead generation solutions.
               </p>
 
-              <div className="lead-item">
-                <h3>Immigration</h3>
-                <p>
-                  All the verified data of immigration & Holiday
-                  company program.
-                </p>
-              </div>
+              <div className="lead-industry-accordion">
+                {leadIndustries.map((industry, index) => {
+                  const isExpanded = expandedIndustry === industry.id;
+                  const triggerId = `lead-industry-trigger-${industry.id}`;
+                  const panelId = `lead-industry-panel-${industry.id}`;
 
-              <div className="lead-item">
-                <h3>Educations</h3>
-                <p>
-                  Top student leads from overseas.
-                </p>
-              </div>
+                  return (
+                    <article
+                      className={`lead-industry-item ${
+                        isExpanded ? "is-expanded" : ""
+                      }`}
+                      key={industry.id}
+                    >
+                      <h3 className="lead-industry-heading">
+                        <button
+                          id={triggerId}
+                          type="button"
+                          className="lead-industry-trigger"
+                          aria-expanded={isExpanded}
+                          aria-controls={panelId}
+                          onClick={() =>
+                            setExpandedIndustry(
+                              isExpanded ? null : industry.id
+                            )
+                          }
+                        >
+                          <span className="lead-industry-label">
+                            <span
+                              className="lead-industry-number"
+                              aria-hidden="true"
+                            >
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+                            {industry.label}
+                          </span>
+                          <ChevronDown
+                            className="lead-industry-chevron"
+                            size={20}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </h3>
 
-              <div className="lead-item">
-                <h3>Auto Car Dealership</h3>
-                <p>
-                  Get leads of new/used car buyers and auto companies.
-                </p>
-              </div>
-
-              <div className="lead-item">
-                <h3>Restaurants</h3>
-                <p>
-                  Strategies to increase restaurant bookings.
-                  <br />
-                  Strategies to improve restaurant revenue and operations.
-                </p>
-              </div>
-
-              <div className="lead-item">
-                <h3>Overseas Partnership</h3>
-                <p>
-                  Licensed agents with training.
-                </p>
+                      <div
+                        id={panelId}
+                        className="lead-industry-panel"
+                        role="region"
+                        aria-labelledby={triggerId}
+                        aria-hidden={!isExpanded}
+                      >
+                        <div className="lead-industry-panel-inner">
+                          <p>{industry.description}</p>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
 
             </div>
