@@ -29,7 +29,7 @@
       var(--hero-overlay),
       var(--hero-overlay)
     ),
-    url("../../assets/images/hero/img.jpg") center / cover no-repeat;
+    url("../../assets/images/hero/img.webp") center / cover no-repeat;
 
   background-color: #ffffff;
 }

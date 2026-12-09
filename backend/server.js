@@ -1,18 +1,36 @@
 import "dotenv/config";
 
+import {adminAccounts} from "./services/adminAccounts.js";
+import AdminCredential from "./models/AdminCredential.js";
+import {fileURLToPath} from "node:url";
 import express from "express";
 import cors from "cors";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
+import rateLimit from "express-rate-limit";
 
 import jobsRouter from "./routes/jobs.js";
 import leadsRouter from "./routes/leads.js";
 import contactRouter from "./routes/contact.js";
+import authRouter from "./routes/auth.js";
+import clientPortalRouter from "./routes/clientPortal.js";
+import adminPortalRouter from "./routes/adminPortal.js";
+import { verifyPassword } from "./services/passwords.js";
 
 const app = express();
 
 const PORT = Number(process.env.PORT) || 5050;
-app.set("trust proxy", 1);
+const hops = Number(process.env.TRUST_PROXY_HOPS || 0);
+if (!Number.isSafeInteger(hops) || hops < 0) throw new Error("Invalid TRUST_PROXY_HOPS");
+app.set("trust proxy", hops);
+app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Too many sign-in attempts. Please try again later." },
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -21,7 +39,7 @@ app.set("trust proxy", 1);
 */
 
 const allowedOrigins = [
-  "https://west-ventures.vercel.app",
+
 
   ...(process.env.CLIENT_URL || "")
     .split(",")
@@ -38,14 +56,6 @@ function isAllowedOrigin(origin) {
   const normalizedOrigin = origin
     .trim()
     .replace(/\/$/, "");
-
-  // Explicitly allow the production Vercel frontend.
-  if (
-    normalizedOrigin ===
-    "https://west-ventures.vercel.app"
-  ) {
-    return true;
-  }
 
   // Allow configured origins from CLIENT_URL.
   if (
@@ -134,11 +144,14 @@ app.use(
 |--------------------------------------------------------------------------
 */
 
-app.get("/api/health", (req, res) => {
-  return res.status(200).json({
-    status: "OK",
-    message: "West Ventures backend is healthy.",
-  });
+app.get("/api/health", async (_req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) throw new Error("Disconnected");
+    await mongoose.connection.db.command({ping:1}, {timeoutMS:3000});
+    return res.json({status:"OK",database:"connected"});
+  } catch {
+    return res.status(503).json({status:"unavailable",database:"unavailable"});
+  }
 });
 
 /*
@@ -147,25 +160,17 @@ app.get("/api/health", (req, res) => {
 |--------------------------------------------------------------------------
 */
 
-app.post("/api/admin/login", (req, res) => {
-  try {
+app.post("/api/admin/login", adminLoginLimiter, (req, res) => {
+  const login = async () => {
     const { email, password } = req.body || {};
 
-    if (
-      !process.env.ADMIN_EMAIL ||
-      !process.env.ADMIN_PASSWORD ||
-      !process.env.JWT_SECRET
-    ) {
-      return res.status(500).json({
-        message:
-          "Admin authentication is not configured.",
-      });
-    }
-
-    if (
-      email !== process.env.ADMIN_EMAIL ||
-      password !== process.env.ADMIN_PASSWORD
-    ) {
+    const accounts=adminAccounts();
+    if (!accounts.size || !process.env.JWT_SECRET)
+      return res.status(503).json({message:"Admin authentication is not configured."});
+    const address=String(email || "").trim().toLowerCase();
+    const admin=accounts.has(address) ? await AdminCredential.findById(address) : null;
+    if (!accounts.has(address) || typeof password!=="string" || password.length>128 ||
+        !(await verifyPassword(password,admin?.passwordHash || accounts.get(address)))) {
       return res.status(401).json({
         message: "Invalid email or password.",
       });
@@ -173,8 +178,8 @@ app.post("/api/admin/login", (req, res) => {
 
     const token = jwt.sign(
       {
-        role: "admin",
-        email: process.env.ADMIN_EMAIL,
+        role: "admin", version: admin?.sessionVersion || 0,
+        email: address,
       },
       process.env.JWT_SECRET,
       {
@@ -185,16 +190,11 @@ app.post("/api/admin/login", (req, res) => {
     return res.status(200).json({
       token,
     });
-  } catch (error) {
-    console.error(
-      "Admin login error:",
-      error
-    );
-
-    return res.status(500).json({
-      message: "Unable to process admin login.",
-    });
-  }
+  };
+  login().catch((error) => {
+    console.error("Admin login error:", error);
+    return res.status(500).json({ message: "Unable to process admin login." });
+  });
 });
 
 /*
@@ -208,6 +208,17 @@ app.use("/api/jobs", jobsRouter);
 app.use("/api/leads", leadsRouter);
 
 app.use("/api/contact", contactRouter);
+
+app.use("/api/auth", authRouter);
+app.use("/api/client", clientPortalRouter);
+app.use("/api/admin/portal", adminPortalRouter);
+
+// Optional single-origin deployment. Only serve the compiled public files.
+if (process.env.SERVE_FRONTEND === "true") {
+  const root = fileURLToPath(new URL("../dist/",import.meta.url));
+  app.use(express.static(root));
+  app.get(/^\/(?!api(?:\/|$))[^.]*$/, (_req,res) => res.sendFile("index.html",{root}));
+}
 
 /*
 |--------------------------------------------------------------------------

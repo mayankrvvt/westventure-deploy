@@ -2,11 +2,11 @@ import React, { useEffect, useState } from "react";
 import "./FAQ.css";
 
 // Hero images
-import heroImg from "../../assets/images/hero/img.jpg";
-import heroImg1 from "../../assets/images/hero/img1.jpg";
-import heroImg2 from "../../assets/images/hero/img2.jpg";
-import heroImg3 from "../../assets/images/hero/img3.jpg";
-import heroImg4 from "../../assets/images/hero/img4.jpg";
+import heroImg from "../../assets/images/hero/img.webp";
+import heroImg1 from "../../assets/images/hero/img1.webp";
+import heroImg2 from "../../assets/images/hero/img2.webp";
+import heroImg3 from "../../assets/images/hero/img3.webp";
+import heroImg4 from "../../assets/images/hero/img4.webp";
 
 const heroImages = [
   heroImg,
@@ -248,6 +248,7 @@ export default function FAQ() {
   const [activeImage, setActiveImage] = useState(0);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = setInterval(() => {
       setActiveImage((current) => (current + 1) % heroImages.length);
     }, 6000);
@@ -256,7 +257,7 @@ export default function FAQ() {
   }, []);
 
   return (
-    <main className="faq-page">
+    <div className="faq-page">
 
       {/* =====================================================
           HERO
@@ -290,7 +291,7 @@ export default function FAQ() {
             className="faq-breadcrumb"
             aria-label="Breadcrumb"
           >
-            <span>HOME</span>
+            <a href="/">HOME</a>
 
             <span
               className="faq-breadcrumb-arrow"
@@ -312,13 +313,13 @@ export default function FAQ() {
         <div className="faq-container">
 
           {faqs.map((faq, index) => (
-            <article
+            <details open={index === 0}
               className="faq-item"
               key={index}
             >
-              <h3>
+              <summary>
                 <strong>Q:</strong> {faq.question}
-              </h3>
+              </summary>
 
               <div className="faq-answer">
                 <strong>A.</strong>
@@ -327,12 +328,12 @@ export default function FAQ() {
                   {faq.answer}
                 </div>
               </div>
-            </article>
+            </details>
           ))}
 
         </div>
       </section>
 
-    </main>
+    </div>
   );
 }

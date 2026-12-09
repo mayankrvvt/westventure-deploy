@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import ChatWidget from "../components/ChatWidget";
@@ -13,15 +14,22 @@ import JobDetails from "../features/careers/JobDetails";
 import AdminCareers from "../admin/AdminCareers";
 import AdminLeads from "../admin/AdminLeads";
 import LeadPortal from "../features/leadPortal/LeadPortal";
+import ClientPortal from "../features/clientPortal/ClientPortal";
+import ClientAdmin from "../admin/ClientAdmin";
 
 import ServicesPage from "../services/ServicesPage";
 
-import { useSmoothScroll } from "../hooks/useSmoothScroll";
+
 
 export default function App() {
-  useSmoothScroll();
 
-  const path = window.location.pathname;
+
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
+  }, []);
+
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
 
   // =========================
   // ROUTES
@@ -37,6 +45,8 @@ export default function App() {
   const isAdminLeadsPage = path === "/admin/leads";
   const isLeadPortalPage = path === "/lead-portal";
   const isAdminLoginPage = path === "/admin/login";
+  const isClientAdminPage = path === "/admin/portal" || path === "/admin" || path === "/admin/reset-password";
+  const isClientPortalPage = path.startsWith("/client");
   const isJobDetailsPage = path.startsWith("/careers/") && path.split("/")[2];
 
   // =========================
@@ -64,12 +74,22 @@ export default function App() {
       return <AdminLeads />;
     }
 
-    if (isAdminCareersPage || isAdminLoginPage) {
+    if (isAdminLoginPage) return <ClientAdmin />;
+
+    if (isAdminCareersPage) {
       return <AdminCareers />;
     }
 
     if (isLeadPortalPage) {
       return <LeadPortal />;
+    }
+
+    if (isClientAdminPage) {
+      return <ClientAdmin />;
+    }
+
+    if (isClientPortalPage) {
+      return <ClientPortal />;
     }
 
     if (isJobDetailsPage) {
@@ -84,22 +104,23 @@ export default function App() {
   };
 
   return (
-    <div className="app">
+    <div className="app" id="top">
       {/* Scroll progress */}
       <ScrollProgressBar />
 
       {/* Navbar - hidden on admin pages */}
-      {!isAdminCareersPage && !isAdminLoginPage && !isAdminLeadsPage && !isLeadPortalPage && <Navbar />}
+      {!isAdminCareersPage && !isAdminLoginPage && !isAdminLeadsPage && !isClientAdminPage && !isClientPortalPage && !isLeadPortalPage && <Navbar />}
 
       {/* Page */}
-      <main>{renderPage()}</main>
+      {isAdminCareersPage || isAdminLoginPage || isAdminLeadsPage || isClientAdminPage || isClientPortalPage
+        ? renderPage() : <main>{renderPage()}</main>}
 
       {/* Section rail - Home page only */}
       {isHomePage && <SectionRail />}
 
-      {!isAdminCareersPage && !isAdminLoginPage && !isAdminLeadsPage && <Footer />}
+      {!isAdminCareersPage && !isAdminLoginPage && !isAdminLeadsPage && !isClientAdminPage && !isClientPortalPage && <Footer />}
 
-      {!isAdminCareersPage && !isAdminLoginPage && !isAdminLeadsPage && !isLeadPortalPage && <ChatWidget />}
+      {!isAdminCareersPage && !isAdminLoginPage && !isAdminLeadsPage && !isClientAdminPage && !isClientPortalPage && !isLeadPortalPage && <ChatWidget />}
     </div>
   );
 }

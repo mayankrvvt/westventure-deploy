@@ -1,3 +1,4 @@
+import {sendHttpMail} from "./httpMail.js";
 import nodemailer from "nodemailer";
 
 function escapeHtml(value) {
@@ -19,6 +20,11 @@ export function createContactMailer({
   env = process.env,
 } = {}) {
   return async function sendContactEmail({ name, email, phone, subject, message }) {
+    if (env.RESEND_API_KEY) return sendHttpMail(env,{
+      to:env.CONTACT_TO_EMAIL || "sales@westventures.ca",reply_to:email,
+      subject:"New Contact Us Inquiry – West Ventures",
+      text:[name,email,phone,subject,message].join("\n")
+    });
     const { SMTP_HOST, SMTP_USER, SMTP_PASS } = env;
     const port = Number(env.SMTP_PORT || 587);
 

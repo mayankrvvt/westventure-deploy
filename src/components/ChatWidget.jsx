@@ -21,6 +21,26 @@ export default function ChatWidget() {
     }
   }, [messages, isOpen, isSending]);
 
+  const toggle = useRef(null);
+  const panel = useRef(null);
+  const close = () => {
+    setIsOpen(false);
+    toggle.current?.focus({ preventScroll: true });
+  };
+  useEffect(() => {
+    if (!isOpen) return;
+    panel.current?.focus({ preventScroll: true });
+    const dismiss = event => {
+      if (!panel.current?.contains(event.target) && !toggle.current?.contains(event.target)) setIsOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [isOpen]);
+
   const pushMessage = (message) => setMessages((prev) => [...prev, message]);
 
   const sendMessage = async (rawText, intentId) => {
@@ -47,9 +67,9 @@ export default function ChatWidget() {
   const whatsappHref = `https://wa.me/${siteConfig.whatsapp}`;
 
   return (
-    <div className="chat-widget">
+    <div className="chat-widget" onKeyDown={e => { if (e.key === "Escape") close(); }}>
       {isOpen && (
-        <div className="chat-panel" role="dialog" aria-label="Chat with West Ventures">
+        <div ref={panel} tabIndex={-1} className="chat-panel" role="dialog" aria-label="Chat with West Ventures">
           <div className="chat-panel-header">
             <div>
               <p className="chat-panel-title">West Ventures</p>
@@ -58,7 +78,7 @@ export default function ChatWidget() {
             <button
               type="button"
               className="chat-panel-close"
-              onClick={() => setIsOpen(false)}
+              onClick={close}
               aria-label="Close chat"
             >
               <X size={18} />
@@ -93,7 +113,7 @@ export default function ChatWidget() {
                   type="button"
                   key={item.id}
                   className="chat-quick-reply"
-                  onClick={() => sendMessage(item.label, item.id)}
+                  onClick={() => { panel.current?.focus({ preventScroll: true }); sendMessage(item.label, item.id); }}
                   disabled={isSending}
                 >
                   {item.label}
@@ -122,7 +142,7 @@ export default function ChatWidget() {
             <a href={whatsappHref} target="_blank" rel="noreferrer" className="chat-footer-link">
               <Phone size={14} /> WhatsApp
             </a>
-            <a href="#contact" className="chat-footer-link" onClick={() => setIsOpen(false)}>
+            <a href="/contact#contact-form" className="chat-footer-link" onClick={() => setIsOpen(false)}>
               Contact form
             </a>
           </div>
@@ -131,7 +151,7 @@ export default function ChatWidget() {
 
       <button
         type="button"
-        className={classNames("chat-toggle", isOpen && "is-open")}
+        ref={toggle} className={classNames("chat-toggle", isOpen && "is-open")}
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? "Close chat" : "Open chat"}
         aria-expanded={isOpen}

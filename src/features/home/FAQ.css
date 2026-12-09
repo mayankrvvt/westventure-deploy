@@ -146,17 +146,17 @@
   margin-bottom: 36px;
 }
 
-.faq-item h3 {
+.faq-item summary {
   margin: 0 0 8px;
 
   font-size: 20px;
   line-height: 1.55;
 
   font-weight: 500;
-  color: var(--text-inverse);
+  color: var(--text-900);
 }
 
-.faq-item h3 strong {
+.faq-item summary strong {
   font-weight: 700;
 }
 
@@ -256,7 +256,7 @@
     margin-bottom: 32px;
   }
 
-  .faq-item h3 {
+  .faq-item summary {
     font-size: 18px;
   }
 
@@ -313,7 +313,7 @@
     margin-bottom: 28px;
   }
 
-  .faq-item h3 {
+  .faq-item summary {
     font-size: 17px;
     line-height: 1.5;
   }
@@ -354,7 +354,7 @@
     width: calc(100% - 26px);
   }
 
-  .faq-item h3 {
+  .faq-item summary {
     font-size: 16px;
   }
 

@@ -14,8 +14,10 @@ const sections = [
  * page is currently in view, with click-to-jump. Hidden below 1280px so
  * it never competes for space with real content.
  */
+const sectionIds = sections.map(section => section.id);
+
 export default function SectionRail() {
-  const activeId = useScrollSpy(sections.map((section) => section.id));
+  const activeId = useScrollSpy(sectionIds);
 
   return (
     <nav className="section-rail" aria-label="Page sections">
