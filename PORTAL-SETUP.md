@@ -2,30 +2,39 @@
 
 Start at /lead-portal. Client login opens /client/login, registration opens /client/signup and internal login opens /admin/portal. The existing /admin/login also opens the portal. Staff can reach enquiries and careers from the admin header.
 
-## Selected setup — hosted database and API, local frontend
+## Current local frontend and hosted API
 
-The included render.yaml targets the existing mayankrvvt/westventure-deploy repository. Use the west-ventures-portal branch to leave main unchanged. The blueprint selects a free Node web service, runs the migration on startup, generates a JWT secret and limits browser access to http://localhost:5173. This is a deployment configuration. It contains no cloud credentials.
+The GitHub branch is [west-ventures-portal](https://github.com/mayankrvvt/westventure-deploy/tree/west-ventures-portal). The frontend reads the public Render URL from .env.development. No database password belongs in the frontend.
 
-1. Create a free MongoDB Atlas cluster. Add a database user with readWrite on west_ventures. Use the Drivers connection string with /west_ventures before the query string. Percent-encode special characters in the password.
-2. In Render, create a Blueprint from the portal branch and render.yaml. Set MONGODB_URI privately. Run node backend/scripts/hash-admin-password.js twice from the extracted project using different passwords. Set ADMIN_PASSWORD_HASH for sales@westventures.ca and ADMIN_PASSWORD_HASH_2 for kc@westventures.ca. Keep the full hashes including dollar signs private. Never put database credentials in a VITE variable.
-3. Add the Render service's outbound IP ranges to the Atlas network access list. Restart the deployment if its first connection timed out. Check the trusted proxy count for your hosting path. The health endpoint should return database connected.
-4. For email on free Render, configure RESEND_API_KEY and SMTP_FROM_EMAIL with a verified sender. Set CONTACT_TO_EMAIL for enquiries. HTTPS delivery is used only when the key is configured. Standard SMTP remains available on hosts that permit it. Verify delivery to both admin mailboxes.
-5. In the extracted project root run the following with the actual public Render URL.
+1. Install Node 22.12+ or 24. Open a terminal in the extracted project folder containing package.json.
+2. Run the commands below. The middle command checks the database connection and browser origin. A sleeping free service may take a minute to respond.
 
 ```sh
 npm ci
-npm run connect-api -- https://YOUR-SERVICE.onrender.com
+npm run connect-api -- https://west-ventures-portal-api.onrender.com
 npm run dev -- --port 5173 --strictPort
 ```
 
-Open http://localhost:5173/lead-portal. The connection command checks MongoDB health and the allowed browser origin before writing the public API URL to .env.development.local. Restart Vite after changing it. Local reset links must be opened on the computer running Vite. Change CLIENT_URL to the public HTTPS frontend before inviting external clients.
+Open [Lead Portal](http://localhost:5173/lead-portal). This version stores submissions and signatures in the hosted database. Use the separate sample walkthrough for fictional agreements.
 
-If you use the included Git change bundle, run these commands from your existing local repository, substituting its extracted path. They create and push a separate branch without modifying your working files. Skip this if the branch is already on GitHub.
+## Set the two administrator passwords privately
 
-```sh
-git fetch /path/to/portal.bundle refs/heads/west-ventures-portal:refs/heads/west-ventures-portal
-git push origin west-ventures-portal
-```
+Run `node backend/scripts/hash-admin-password.js` twice in the project folder. Type a different password each time. Input is hidden. Copy each complete output, including all dollar signs, into [Render Environment](https://dashboard.render.com/web/srv-dccfkm6tlv9c73cuun7g/env).
+
+| Login | Render variable |
+| --- | --- |
+| sales@westventures.ca | ADMIN_PASSWORD_HASH |
+| kc@westventures.ca | ADMIN_PASSWORD_HASH_2 |
+
+Save and deploy. Never send passwords or hashes in chat. After an email password reset, that account uses the database hash instead of its initial Render hash.
+
+## Email and deployment
+
+For password resets and contact emails, privately configure RESEND_API_KEY and SMTP_FROM_EMAIL with a verified sender. Set CONTACT_TO_EMAIL if enquiries should go somewhere other than sales@westventures.ca. The free hosting plan limits ordinary SMTP. Local reset links must be opened on the machine running Vite. Verify actual delivery before inviting clients.
+
+The Render service uses the portal branch, manual deployments and the WestVentures cluster in the West Ventures Portal Atlas project. The API uses a database-scoped account. Keep Atlas network access limited to the service's current outbound ranges. Check [API health](https://west-ventures-portal-api.onrender.com/api/health) after deployment. For a public launch, change CLIENT_URL to the permitted HTTPS origins and configure public/config.js with the API origin before rebuilding. The development URL does not affect production builds.
+
+To run an entirely local API instead, override VITE_API_URL in .env.development.local with http://localhost:5050 and follow the alternative setup below.
 
 ## Alternative — run the complete project locally
 
