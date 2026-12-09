@@ -30,7 +30,8 @@ function fromJob(job) {
 }
 
 export default function AdminCareers() {
-  const [token, setToken] = useState(() => localStorage.getItem("wv_admin_token"));
+  const [verified,setVerified] = useState(false);
+  const [token, setToken] = useState(() => sessionStorage.getItem("wv_admin_token"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [jobs, setJobs] = useState([]);
@@ -41,8 +42,8 @@ export default function AdminCareers() {
 
   const loadJobs = async () => {
     if (!token) return;
-    try { setJobs(await jobsApi.getAdminJobs(token)); }
-    catch (err) { setError(err.message); setToken(null); localStorage.removeItem("wv_admin_token"); }
+    try { setJobs(await jobsApi.getAdminJobs(token)); setVerified(true); }
+    catch (err) { setError(err.message); setVerified(false); setToken(null); sessionStorage.removeItem("wv_admin_token"); }
   };
 
   useEffect(() => { loadJobs(); }, [token]);
@@ -51,7 +52,7 @@ export default function AdminCareers() {
     event.preventDefault(); setError(""); setLoading(true);
     try {
       const result = await jobsApi.adminLogin(email, password);
-      localStorage.setItem("wv_admin_token", result.token); setToken(result.token);
+      sessionStorage.setItem("wv_admin_token", result.token); setToken(result.token);
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
   };
@@ -75,10 +76,11 @@ export default function AdminCareers() {
     try { await jobsApi.updateJob(token, job._id, { status: job.status === "closed" ? "open" : "closed" }); await loadJobs(); }
     catch (err) { setError(err.message); }
   };
-  const logout = () => { localStorage.removeItem("wv_admin_token"); setToken(null); };
+  const logout = () => { sessionStorage.removeItem("wv_admin_token"); setVerified(false); setToken(null); };
 
+  if (token && !verified) return <main role="status">Checking administrator access…</main>;
   if (!token) return (
-    <main className="admin-page"><div className="admin-login">
+    <main className="admin-page"><div className="admin-login"><a href="/admin/portal">Portal login and password recovery</a>
       <span className="eyebrow">WEST VENTURES</span><h1>Careers admin</h1><p>Sign in to manage job openings.</p>
       <form onSubmit={login} className="admin-form">
         <label className="admin-field"><span>Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
@@ -90,7 +92,7 @@ export default function AdminCareers() {
   );
 
   return (
-    <main className="admin-page"><div className="container admin-container">
+    <main className="admin-page"><div className="container admin-container"><a href="/admin/portal">← Client workspaces</a>
       <div className="admin-header"><div><span className="eyebrow">ADMIN</span><h1>Careers</h1></div><button className="admin-secondary" onClick={logout}><LogOut size={16} /> Log out</button></div>
       <div className="admin-layout">
         <section className="admin-panel">

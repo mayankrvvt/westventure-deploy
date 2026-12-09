@@ -2,13 +2,13 @@ import React, { useEffect, useState } from "react";
 
 import "./About.css";
 
-import aboutImage from "../../assets/images/img5.jpg";
+import aboutImage from "../../assets/images/img5.webp";
 
-import heroImg0 from "../../assets/images/hero/img.jpg";
-import heroImg1 from "../../assets/images/hero/img1.jpg";
-import heroImg2 from "../../assets/images/hero/img2.jpg";
-import heroImg3 from "../../assets/images/hero/img3.jpg";
-import heroImg4 from "../../assets/images/hero/img4.jpg";
+import heroImg0 from "../../assets/images/hero/img.webp";
+import heroImg1 from "../../assets/images/hero/img1.webp";
+import heroImg2 from "../../assets/images/hero/img2.webp";
+import heroImg3 from "../../assets/images/hero/img3.webp";
+import heroImg4 from "../../assets/images/hero/img4.webp";
 
 const heroImages = [
   heroImg0,
@@ -25,6 +25,7 @@ export default function AboutPage() {
    * Change About Us hero image every 6 seconds
    */
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = setInterval(() => {
       setCurrentHeroImage((previous) => {
         return (previous + 1) % heroImages.length;
@@ -35,7 +36,7 @@ export default function AboutPage() {
   }, []);
 
   return (
-    <main className="about-page">
+    <div className="about-page">
 
       {/* =========================================================
           HERO — ROTATING BACKGROUND
@@ -74,7 +75,7 @@ export default function AboutPage() {
             className="about-breadcrumb"
             aria-label="Breadcrumb"
           >
-            <span>HOME</span>
+            <a href="/">HOME</a>
 
             <span
               className="breadcrumb-arrow"
@@ -477,6 +478,6 @@ export default function AboutPage() {
 
       </section>
 
-    </main>
+    </div>
   );
 }

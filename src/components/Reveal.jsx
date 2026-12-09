@@ -7,7 +7,7 @@ import "./Reveal.css";
  * into view. `delay` (ms) lets a group of Reveals stagger slightly.
  */
 export default function Reveal({ children, delay = 0, className, as: Tag = "div" }) {
-  const [ref, isVisible] = useOnScreen({ threshold: 0.2 });
+  const [ref, isVisible] = useOnScreen({ threshold: 0 });
 
   return (
     <Tag

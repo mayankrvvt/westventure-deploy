@@ -29,7 +29,7 @@ export default function Footer() {
               </div>
             </li>
             <li>
-              <Mail size={16} /> {siteConfig.email}
+              <Mail size={16} /> <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
             </li>
             <li>
               <Mail size={16} />
@@ -44,6 +44,9 @@ export default function Footer() {
             <li>
               <a href="/services">Explore all services</a>
             </li>
+            <li>
+              <a href="/client/login">Client portal login</a>
+            </li>
           </ul>
         </div>
       </div>
@@ -51,7 +54,7 @@ export default function Footer() {
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
           <p>Copyright {new Date().getFullYear()} &copy; {siteConfig.fullName}. All rights reserved.</p>
-          <a href="#home" className="footer-top-link" aria-label="Back to top">
+          <a href="#top" className="footer-top-link" aria-label="Back to top">
             <ArrowUp size={16} />
           </a>
         </div>

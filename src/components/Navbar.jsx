@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Menu, Phone, X } from "lucide-react";
 
@@ -10,7 +10,7 @@ import "./Navbar.css";
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
-  const pathname = window.location.pathname;
+  const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
 
   // =========================================================
   // ACTIVE PAGE CHECKS
@@ -86,10 +86,30 @@ export default function Navbar() {
   // NAVIGATION
   // =========================================================
 
-  const handleNavigation = (href) => {
-    closeMenu();
-    window.location.href = href;
-  };
+  const header = useRef(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    const desktop = matchMedia("(min-width: 1024px)");
+    const outside = event => {
+      if (!header.current?.contains(event.target)) setIsOpen(false);
+    };
+    const escape = event => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        header.current?.querySelector(".navbar-toggle")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    desktop.addEventListener("change", closeMenu);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+      desktop.removeEventListener("change", closeMenu);
+    };
+  }, [isOpen]);
 
   // =========================================================
   // ACTIVE LINK
@@ -124,7 +144,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="navbar navbar-solid">
+    <header ref={header} className="navbar navbar-solid">
 
       <div className="container navbar-inner">
 
@@ -163,14 +183,11 @@ export default function Navbar() {
             return (
               <a
                 key={link.label}
-                href={link.href}
+                href={link.href} aria-current={isActive ? "page" : undefined}
                 className={classNames(
                   isActive && "is-active"
                 )}
-                onClick={(event) => {
-                  event.preventDefault();
-                  handleNavigation(link.href);
-                }}
+                onClick={closeMenu}
               >
                 {link.label}
               </a>
@@ -186,10 +203,7 @@ export default function Navbar() {
         <a
           href="/contact"
           className="btn btn-primary navbar-cta"
-          onClick={(event) => {
-            event.preventDefault();
-            handleNavigation("/contact");
-          }}
+          onClick={closeMenu}
         >
           Get in touch
         </a>
@@ -206,7 +220,7 @@ export default function Navbar() {
               ? "Close menu"
               : "Open menu"
           }
-          aria-expanded={isOpen}
+          aria-controls={isOpen ? "mobile-menu" : undefined} aria-expanded={isOpen}
           onClick={() => {
             setIsOpen((prev) => !prev);
           }}
@@ -225,7 +239,7 @@ export default function Navbar() {
       ================================================= */}
 
       {isOpen && (
-        <div className="navbar-drawer">
+        <div id="mobile-menu" className="navbar-drawer">
 
           <nav
             aria-label="Mobile navigation"
@@ -240,16 +254,13 @@ export default function Navbar() {
               return (
                 <a
                   key={link.label}
-                  href={link.href}
+                  href={link.href} aria-current={isActive ? "page" : undefined}
                   className={
                     isActive
                       ? "is-active"
                       : ""
                   }
-                  onClick={(event) => {
-                    event.preventDefault();
-                    handleNavigation(link.href);
-                  }}
+                  onClick={closeMenu}
                 >
                   {link.label}
                 </a>
@@ -265,10 +276,7 @@ export default function Navbar() {
           <a
             href="/contact"
             className="btn btn-primary"
-            onClick={(event) => {
-              event.preventDefault();
-              handleNavigation("/contact");
-            }}
+            onClick={closeMenu}
           >
             Get in touch
           </a>

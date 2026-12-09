@@ -20,7 +20,7 @@ export default function ImageSlideshow({ images, interval = 6000 }) {
   );
 
   useEffect(() => {
-    if (isPaused || images.length <= 1) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || isPaused || images.length <= 1) return;
     const id = setInterval(() => {
       setIndex((prev) => (prev + 1) % images.length);
     }, interval);
@@ -32,12 +32,11 @@ export default function ImageSlideshow({ images, interval = 6000 }) {
       className="slideshow"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
+
     >
       {images.map((image, i) => (
         <img
-          key={`${image.src}-${i === index}`}
+          key={image.src} fetchPriority={i === 0 ? "high" : "low"}
           src={image.src}
           alt={image.alt || ""}
           className={classNames("slideshow-slide", i === index && "is-active")}
@@ -64,13 +63,12 @@ export default function ImageSlideshow({ images, interval = 6000 }) {
             <ChevronRight size={20} />
           </button>
 
-          <div className="slideshow-dots" role="tablist" aria-label="Slide navigation">
+          <div className="slideshow-dots" role="group" aria-label="Slide navigation">
             {images.map((image, i) => (
               <button
                 type="button"
                 key={image.src}
-                role="tab"
-                aria-selected={i === index}
+                aria-pressed={i === index}
                 aria-label={`Go to slide ${i + 1}`}
                 className={classNames("slideshow-dot", i === index && "is-active")}
                 onClick={() => goTo(i)}

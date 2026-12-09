@@ -1,3 +1,5 @@
+**See [PORTAL-SETUP.md](../PORTAL-SETUP.md) for current authentication, hosting and migration steps.**
+
 # West Ventures Backend
 
 Express + MongoDB API for the Careers page, lead portal, and contact form.
@@ -22,6 +24,31 @@ VITE_API_URL=http://localhost:5050
 ```
 
 Contact submissions are validated, limited to five per IP per 15 minutes, and sent to `CONTACT_TO_EMAIL` (defaults to `sales@westventures.ca`). `SMTP_FROM_EMAIL` is optional and defaults to `SMTP_USER`. The submitted address is used as `Reply-To`. Contact form messages are not stored in MongoDB.
+
+## Client portal setup
+
+Configure `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `JWT_SECRET`, `MONGODB_URI`, `CLIENT_URL`, and SMTP settings. Generate the admin password hash with:
+
+```bash
+node scripts/hash-admin-password.js
+```
+
+Before deploying, initialize the portal indexes and sequential client-number counter:
+
+```bash
+npm run migrate:client-portal
+```
+
+The migration is safe to rerun. Client passwords and one-time password-reset tokens are hashed with Node's built-in scrypt and SHA-256 implementations. Reset links are valid for 30 minutes and sent using the configured SMTP account.
+
+Portal routes:
+
+- `POST /api/auth/client/signup`, `POST /api/auth/client/login`
+- `POST /api/auth/client/forgot-password`, `POST /api/auth/client/reset-password`
+- `GET /api/auth/client/profile`
+- `GET /api/client/dashboard`, `POST /api/client/contract`, `POST /api/client/staffing-requests`
+- `GET /api/admin/portal/contracts`, `GET /api/admin/portal/contracts/:id/pdf`
+- `GET /api/admin/portal/clients`, `/api/admin/portal/clients/:id`, and `/api/admin/portal/records/:id` for protected admin workspace management
 
 ## Contact email settings
 

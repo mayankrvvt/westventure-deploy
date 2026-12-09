@@ -5,11 +5,11 @@ import ImageSlideshow from "../../components/ImageSlideshow";
 import { siteConfig } from "../../constants/siteConfig";
 import { submitContactRequest } from "../../services/contactService";
 
-import heroImg0 from "../../assets/images/hero/img.jpg";
-import heroImg1 from "../../assets/images/hero/img1.jpg";
-import heroImg2 from "../../assets/images/hero/img2.jpg";
-import heroImg3 from "../../assets/images/hero/img3.jpg";
-import heroImg4 from "../../assets/images/hero/img4.jpg";
+import heroImg0 from "../../assets/images/hero/img.webp";
+import heroImg1 from "../../assets/images/hero/img1.webp";
+import heroImg2 from "../../assets/images/hero/img2.webp";
+import heroImg3 from "../../assets/images/hero/img3.webp";
+import heroImg4 from "../../assets/images/hero/img4.webp";
 
 import "./Contact.css";
 
@@ -36,7 +36,7 @@ const contactHeroImages = [
   },
 ];
 
-const isDemoMode = import.meta.env.DEV;
+const isDemoMode = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === "true";
 
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -102,7 +102,7 @@ export default function Contact() {
           <h1>Contact Us</h1>
 
           <div className="contact-breadcrumb">
-            <span>HOME</span>
+            <a href="/">HOME</a>
             <span className="contact-breadcrumb-arrow">›</span>
             <span className="contact-breadcrumb-current">
               CONTACT US
@@ -178,15 +178,15 @@ export default function Contact() {
               <div>
                 <h4>OUR EMAILS:</h4>
 
-                <p>kc@westventures.ca</p>
-                <p>kunal@westforcecanada.com</p>
+                <p><a href="mailto:kc@westventures.ca">kc@westventures.ca</a></p>
+                <p><a href="mailto:kunal@westforcecanada.com">kunal@westforcecanada.com</a></p>
 
                 <p>
-                  For Sales: sales@westventures.ca
+                  For Sales: <a href="mailto:sales@westventures.ca">sales@westventures.ca</a>
                 </p>
 
                 <p>
-                  Existing Clients: clients@westventures.ca
+                  Existing Clients: <a href="mailto:clients@westventures.ca">clients@westventures.ca</a>
                 </p>
               </div>
             </div>
@@ -195,14 +195,14 @@ export default function Contact() {
 
           {/* RIGHT SIDE - FORM */}
           <div className="contact-form-wrapper">
-            <form className="contact-form" onSubmit={handleSubmit}>
+            <form id="contact-form" className="contact-form" onSubmit={handleSubmit}>
 
               <div className="contact-form-field">
                 <label htmlFor="contact-name">
                   Your name *
                 </label>
 
-                <input
+                <input readOnly={isSubmitting}
                   id="contact-name"
                   type="text"
                   name="name"
@@ -217,7 +217,7 @@ export default function Contact() {
                   Your email *
                 </label>
 
-                <input
+                <input readOnly={isSubmitting}
                   id="contact-email"
                   type="email"
                   name="email"
@@ -232,7 +232,7 @@ export default function Contact() {
                   Your phone (optional)
                 </label>
 
-                <input
+                <input readOnly={isSubmitting}
                   id="contact-phone"
                   type="tel"
                   name="phone"
@@ -246,7 +246,7 @@ export default function Contact() {
                   Subject *
                 </label>
 
-                <input
+                <input readOnly={isSubmitting}
                   id="contact-subject"
                   type="text"
                   name="subject"
@@ -260,7 +260,7 @@ export default function Contact() {
                   Your message *
                 </label>
 
-                <textarea
+                <textarea readOnly={isSubmitting}
                   id="contact-message"
                   name="message"
                   rows="8"

@@ -1,0 +1,169 @@
+.client-admin-page {
+  min-height: 100vh;
+  padding-block: 4rem;
+  background: var(--paper-cream);
+}
+
+.client-admin-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+
+.client-admin-contracts {
+  margin-bottom: 1.25rem;
+}
+
+.client-admin-contracts .admin-panel-heading > div p,
+.client-admin-workspace .admin-panel-heading > div p {
+  margin-top: .35rem;
+  color: var(--text-600);
+  font-size: .85rem;
+}
+
+.client-admin-contract-list {
+  display: grid;
+  gap: .65rem;
+}
+
+.client-admin-contract {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .75rem;
+  align-items: center;
+  padding: .8rem;
+  border: 1px solid var(--line);
+  background: var(--paper-100);
+}
+
+.client-admin-contract.is-selected {
+  border-color: var(--brass-600);
+}
+
+.client-admin-client-select {
+  display: grid;
+  gap: .2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.client-admin-client-select > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.client-admin-client-select strong {
+  font-weight: 600;
+}
+
+.client-admin-client-select em {
+  padding: .05rem .35rem;
+  background: var(--brass-500);
+  color: var(--ink-900);
+  font-size: .65rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.client-admin-company {
+  font-size: .9rem;
+}
+
+.client-admin-services,
+.client-admin-signed {
+  color: var(--text-600);
+  font-size: .77rem;
+}
+
+.client-admin-workspace {
+  margin-top: 1.25rem;
+}
+
+.client-admin-add-form {
+  margin-bottom: 2rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--paper-cream);
+}
+
+.client-admin-add-form h3,
+.client-admin-records h3 {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.client-admin-records {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.client-admin-records h3 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .6rem;
+}
+
+.client-admin-records h3 span {
+  color: var(--text-600);
+  font-size: .75rem;
+  font-weight: 400;
+}
+
+.client-admin-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, auto) auto;
+  gap: .75rem;
+  align-items: center;
+  padding: .8rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.client-admin-record p,
+.client-admin-record small,
+.client-admin-empty {
+  display: block;
+  margin-top: .2rem;
+  color: var(--text-600);
+  font-size: .8rem;
+}
+
+.client-admin-record select,
+.client-admin-contracts select {
+  max-width: 100%;
+  padding: .5rem .65rem;
+  border: 1px solid var(--line);
+  background: var(--paper-100);
+  color: var(--text-900);
+}
+
+@media (max-width: 700px) {
+  .client-admin-page {
+    padding-block: 2rem;
+  }
+
+  .client-admin-record {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .client-admin-record > div {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 500px) {
+  .client-admin-contract {
+    grid-template-columns: 1fr;
+  }
+
+  .client-admin-contract > .admin-secondary {
+    justify-self: start;
+  }
+}

@@ -1,10 +1,11 @@
+import { jobsApi } from "../../services/jobsApi";
 import React, { useEffect, useState } from "react";
 
-import heroImg0 from "../../assets/images/hero/img.jpg";
-import heroImg1 from "../../assets/images/hero/img1.jpg";
-import heroImg2 from "../../assets/images/hero/img2.jpg";
-import heroImg3 from "../../assets/images/hero/img3.jpg";
-import heroImg4 from "../../assets/images/hero/img4.jpg";
+import heroImg0 from "../../assets/images/hero/img.webp";
+import heroImg1 from "../../assets/images/hero/img1.webp";
+import heroImg2 from "../../assets/images/hero/img2.webp";
+import heroImg3 from "../../assets/images/hero/img3.webp";
+import heroImg4 from "../../assets/images/hero/img4.webp";
 
 const heroImages = [
   heroImg0,
@@ -15,9 +16,21 @@ const heroImages = [
 ];
 
 export default function CareersPage() {
+  const [jobs, setJobs] = useState(null);
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setJobs(null);
+    jobsApi.getOpenJobs().then(rows => {
+      if (active) setJobs(Array.isArray(rows) ? rows : false);
+    }).catch(() => { if (active) setJobs(false); });
+    return () => { active = false; };
+  }, [attempt]);
+
   const [currentImage, setCurrentImage] = useState(0);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = setInterval(() => {
       setCurrentImage((previous) => {
         return (previous + 1) % heroImages.length;
@@ -299,7 +312,7 @@ export default function CareersPage() {
         }
       `}</style>
 
-      <main className="careers-page">
+      <div className="careers-page">
 
         {/* =========================================
             CAREERS HERO
@@ -330,7 +343,7 @@ export default function CareersPage() {
             <h1>Careers</h1>
 
             <div className="careers-breadcrumb">
-              <span>HOME</span>
+              <a href="/">HOME</a>
 
               <span className="careers-breadcrumb-arrow">
                 ›
@@ -380,6 +393,17 @@ export default function CareersPage() {
               <p>
                 Explore opportunities to join our growing team.
               </p>
+              <div className="positions" aria-live="polite">
+                {jobs === null ? "Loading positions…" : jobs === false ?
+                  <>Unable to load positions. <button onClick={() => retry(n => n + 1)}>Try again</button></> :
+                  jobs.length === 0 ? "There are no open positions at the moment." :
+                  jobs.map(job => (
+                    <a key={job._id} href={`/careers/${encodeURIComponent(job._id)}`}>
+                      <strong>{job.title}</strong>
+                      <span>{[job.location, job.workplace, job.employmentType].filter(Boolean).join(" · ")}</span>
+                    </a>
+                  ))}
+              </div>
 
             </div>
 
@@ -387,7 +411,7 @@ export default function CareersPage() {
 
         </section>
 
-      </main>
+      </div>
     </>
   );
 }

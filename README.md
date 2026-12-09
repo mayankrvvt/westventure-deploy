@@ -1,3 +1,5 @@
+**For the current portal, start with [PORTAL-SETUP.md](PORTAL-SETUP.md). It supersedes older login and setup instructions below.**
+
 # West Ventures — Marketing Site
 
 ## Getting started
@@ -86,3 +88,9 @@ Open `/admin/leads` and sign in with the same `ADMIN_EMAIL` / `ADMIN_PASSWORD` c
 5. Open `http://localhost:5173/lead-portal`.
 
 For production, set the frontend `VITE_API_URL` to the deployed backend URL and set the backend `CLIENT_URL` to the deployed frontend origin.
+
+## Client onboarding portal
+
+The client portal is available at `/client/login`; new clients can create an account at `/client/signup`. On first sign-up, clients receive a sequential client number, review and electronically sign the services agreement, and complete onboarding before reaching their private dashboard. Returning clients with a signed agreement go directly to their dashboard. Internal staff can use `/admin/portal` to review signed agreements, download contract PDFs, and manage each client's portal records. The existing careers and leads admin screens remain available.
+
+The backend creates the portal's MongoDB collections and indexes from its Mongoose models. Before deploying the new backend, run `cd backend && npm run migrate:client-portal` with `MONGODB_URI` configured. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, and `JWT_SECRET` in the backend environment; generate a scrypt password hash with `cd backend && node scripts/hash-admin-password.js`. Client and admin password hashes are never sent to the frontend. Password-reset emails use the existing SMTP configuration and link back to the first origin in `CLIENT_URL`.

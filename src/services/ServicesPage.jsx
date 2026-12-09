@@ -4,14 +4,14 @@ import "./ServicesPage.css";
 
 import Reveal from "../components/Reveal";
 
-import heroImage1 from "../assets/images/hero/img.jpg";
-import heroImage2 from "../assets/images/hero/img1.jpg";
-import heroImage3 from "../assets/images/hero/img2.jpg";
-import heroImage4 from "../assets/images/hero/img3.jpg";
-import heroImage5 from "../assets/images/hero/img4.jpg";
+import heroImage1 from "../assets/images/hero/img.webp";
+import heroImage2 from "../assets/images/hero/img1.webp";
+import heroImage3 from "../assets/images/hero/img2.webp";
+import heroImage4 from "../assets/images/hero/img3.webp";
+import heroImage5 from "../assets/images/hero/img4.webp";
 
-import staffingImage from "../assets/images/hero/img3.jpg";
-import campusImage from "../assets/images/hero/img1.jpg";
+import staffingImage from "../assets/images/hero/img3.webp";
+import campusImage from "../assets/images/hero/img1.webp";
 
 const heroImages = [
   heroImage1,
@@ -84,6 +84,7 @@ const ServicesPage = () => {
   const [expandedIndustry, setExpandedIndustry] = useState("immigration");
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = setInterval(() => {
       setCurrentHeroImage((prev) => (prev + 1) % heroImages.length);
     }, 6000);
@@ -119,7 +120,7 @@ const ServicesPage = () => {
           <h1>Services</h1>
 
           <div className="services-breadcrumb">
-            <span>HOME</span>
+            <a href="/">HOME</a>
             <span className="breadcrumb-arrow">›</span>
             <span className="active">SERVICES</span>
           </div>

@@ -1,6 +1,5 @@
-const API_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5050"
-).replace(/\/$/, "");
+import { API_URL } from "./apiBase";
+
 
 export async function submitContactRequest(payload) {
   let response;
@@ -17,7 +16,7 @@ export async function submitContactRequest(payload) {
     );
   }
 
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(() => { throw new Error("The service is unavailable. Please try again shortly."); });
 
   if (!response.ok) {
     throw new Error(

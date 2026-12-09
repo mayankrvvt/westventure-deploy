@@ -14,7 +14,7 @@ const initialForm = {
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const isDemoMode = import.meta.env.DEV;
+const isDemoMode = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === "true";
 
 export default function CtaBanner() {
   const [form, setForm] = useState(initialForm);
@@ -56,11 +56,13 @@ export default function CtaBanner() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
+    if (status === "sending") return;
     const nextErrors = validate();
 
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
+      document.getElementById("home-lead-" + Object.keys(nextErrors)[0])?.focus();
       return;
     }
 
@@ -136,7 +138,7 @@ export default function CtaBanner() {
             as="div"
           >
             {status === "success" ? (
-              <div className="lead-capture-home-success">
+              <div role="status" className="lead-capture-home-success">
                 <CheckCircle2 size={30} />
 
                 <p>{message}</p>
@@ -161,7 +163,7 @@ export default function CtaBanner() {
                 {/* NAME */}
 
                 <div className="lead-capture-home-field">
-                  <input
+                  <input disabled={status === "sending"}
                     id="home-lead-name"
                     type="text"
                     value={form.name}
@@ -173,14 +175,14 @@ export default function CtaBanner() {
                   />
 
                   {errors.name && (
-                    <span>{errors.name}</span>
+                    <span role="alert">{errors.name}</span>
                   )}
                 </div>
 
                 {/* EMAIL */}
 
                 <div className="lead-capture-home-field">
-                  <input
+                  <input disabled={status === "sending"}
                     id="home-lead-email"
                     type="email"
                     value={form.email}
@@ -192,14 +194,14 @@ export default function CtaBanner() {
                   />
 
                   {errors.email && (
-                    <span>{errors.email}</span>
+                    <span role="alert">{errors.email}</span>
                   )}
                 </div>
 
                 {/* FIRM */}
 
                 <div className="lead-capture-home-field">
-                  <input
+                  <input disabled={status === "sending"}
                     id="home-lead-firm"
                     type="text"
                     value={form.firm}
@@ -212,7 +214,7 @@ export default function CtaBanner() {
 
                 {/* REGION */}
 
-                <select
+                <select disabled={status === "sending"}
                   value={form.region}
                   onChange={update("region")}
                   aria-label="Region"

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import "./RotatingHeadline.css";
 
 export default function RotatingHeadline({
+  paused = false,
   texts,
   interval = 3000,
   className = "",
@@ -24,7 +25,7 @@ export default function RotatingHeadline({
   }, []);
 
   useEffect(() => {
-    if (isPaused || reducedMotion || texts.length <= 1) return;
+    if (paused || isPaused || reducedMotion || texts.length <= 1) return;
 
     const intervalId = window.setInterval(() => {
       setOutgoingIndex(index);
@@ -36,13 +37,13 @@ export default function RotatingHeadline({
       fadeTimerRef.current = window.setTimeout(() => {
         setOutgoingIndex(null);
         fadeTimerRef.current = null;
-      }, 1200);
+      }, 360);
     }, interval);
 
     return () => {
       window.clearInterval(intervalId);
     };
-  }, [isPaused, interval, reducedMotion, texts.length, index]);
+  }, [paused, isPaused, interval, reducedMotion, texts.length, index]);
 
   useEffect(() => () => {
     if (fadeTimerRef.current) {
@@ -53,7 +54,7 @@ export default function RotatingHeadline({
   return (
     <h1
       className={`rotating-headline ${className}`.trim()}
-      aria-live="polite"
+      aria-live="off"
       aria-atomic="true"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}

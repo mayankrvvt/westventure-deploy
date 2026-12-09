@@ -1,0 +1,34 @@
+# Local development only. MongoDB is isolated on a private Compose network.
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - portal_data:/data/db
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping:1})"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  portal:
+    build: .
+    env_file: backend/.env
+    environment:
+      PORT: "5050"
+      NODE_ENV: development
+      SERVE_FRONTEND: "true"
+      CLIENT_URL: http://localhost:5050
+      MONGODB_URI: mongodb://mongo:27017/west_ventures
+      TRUST_PROXY_HOPS: "0"
+    ports: ["127.0.0.1:5050:5050"]
+    networks: [database,default]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    command: ["sh", "-c", "npm run migrate:client-portal && npm start"]
+volumes:
+  portal_data:
+networks:
+  database:
+    internal: true

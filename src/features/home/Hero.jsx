@@ -1,10 +1,11 @@
+
 import ImageSlideshow from "../../components/ImageSlideshow";
 import RotatingHeadline from "../../components/RotatingHeadline";
-import heroImg0 from "../../assets/images/hero/img.jpg";
-import heroImg1 from "../../assets/images/hero/img1.jpg";
-import heroImg2 from "../../assets/images/hero/img2.jpg";
-import heroImg3 from "../../assets/images/hero/img3.jpg";
-import heroImg4 from "../../assets/images/hero/img4.jpg";
+import heroImg0 from "../../assets/images/hero/img.webp";
+import heroImg1 from "../../assets/images/hero/img1.webp";
+import heroImg2 from "../../assets/images/hero/img2.webp";
+import heroImg3 from "../../assets/images/hero/img3.webp";
+import heroImg4 from "../../assets/images/hero/img4.webp";
 import "./Hero.css";
 
 const heroImages = [
@@ -22,6 +23,7 @@ const heroHeadlines = [
 ];
 
 export default function Hero() {
+
   return (
     <section id="home" className="hero">
       <ImageSlideshow images={heroImages} />

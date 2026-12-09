@@ -14,12 +14,12 @@
 
 .rotating-headline-text.is-active {
   opacity: 1;
-  animation: headline-in 1.2s ease-in-out both;
+  animation: headline-in .4s .32s ease-in-out both;
 }
 
 .rotating-headline-text.is-outgoing {
   opacity: 0;
-  animation: headline-out 1.2s ease-in-out both;
+  animation: headline-out .32s ease-in-out both;
 }
 
 .rotating-headline-text.rotating-headline-reserve {
@@ -54,3 +54,7 @@
   }
 }
 
+
+@media (prefers-reduced-motion: reduce) {
+  .rotating-headline-text.is-active { animation: none; }
+}
