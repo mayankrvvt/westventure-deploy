@@ -4,5 +4,8 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "framework": "vite",
+  "buildCommand": "VITE_API_URL=https://west-ventures-portal-api.onrender.com npm run build",
+  "outputDirectory": "dist"
 }
