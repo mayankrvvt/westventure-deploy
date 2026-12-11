@@ -58,13 +58,20 @@ async function migrate() {
     const invoiceNumber = `LEGACY-${String(record._id).toUpperCase()}`;
     const date = record.eventDate || record.createdAt || now;
     const unitCents = Number.isSafeInteger(Math.round(record.amount * 100)) && record.amount >= 0 ? Math.round(record.amount * 100) : 0;
-    await Invoice.updateOne({ invoiceNumber }, { $setOnInsert: {
-      clientId: record.clientId, invoiceNumber, date, dueDate: date,
-      items: [{ description: record.title, quantity: 1, unitCents }],
-      subtotalCents: unitCents, taxCents: 0, totalCents: unitCents,
-      notes: record.details || "", status: ["Paid", "Overdue"].includes(record.status) ? record.status : "Unpaid",
-      published: false,
-    } }, { upsert: true });
+    if (await Invoice.exists({ invoiceNumber })) continue;
+    await mongoose.connection.transaction(async session => {
+      const parent = await Client.updateOne({ _id: record.clientId }, { $inc: { workspaceRevision: 1 } }, {
+        session, timestamps: false,
+      });
+      if (!parent.matchedCount) return;
+      await Invoice.updateOne({ invoiceNumber }, { $setOnInsert: {
+        clientId: record.clientId, invoiceNumber, date, dueDate: date,
+        items: [{ description: record.title, quantity: 1, unitCents }],
+        subtotalCents: unitCents, taxCents: 0, totalCents: unitCents,
+        notes: record.details || "", status: ["Paid", "Overdue"].includes(record.status) ? record.status : "Unpaid",
+        published: false,
+      } }, { upsert: true, session });
+    });
   }
 
   if (hasContracts && dropContracts) await contracts.drop();

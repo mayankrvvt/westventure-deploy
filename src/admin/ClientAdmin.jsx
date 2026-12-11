@@ -22,6 +22,7 @@ export default function ClientAdmin() {
   const [catalog, setCatalog] = useState([]);
   const [workspace, setWorkspace] = useState(null);
   const [invitation, setInvitation] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,6 +33,7 @@ export default function ClientAdmin() {
     setClients(null);
     setWorkspace(null);
     setInvitation(null);
+    setDeleteTarget(null);
   }
 
   async function run(action) {
@@ -163,6 +165,7 @@ export default function ClientAdmin() {
             {clients.map(item => <article className={`client-admin-account ${item.id === client?.id ? "is-selected" : ""}`} key={item.id}>
               <button className="client-admin-client-select" disabled={busy} onClick={() => run(async () => {
                 setInvitation(null);
+                setDeleteTarget(null);
                 setWorkspace(await api.adminClient(token, item.id));
                 requestAnimationFrame(() => document.getElementById("client-workspace")?.scrollIntoView({ block: "start" }));
               })}>
@@ -178,8 +181,37 @@ export default function ClientAdmin() {
         <div className="admin-panel-heading">
           <div><span className="eyebrow">{clientNumber(client.clientNumber)}</span><h2>{client.companyName}</h2>
             <p>{client.email} · {client.phone}</p></div>
-          <button className="admin-secondary" disabled={busy} onClick={() => { setInvitation(null); setWorkspace(null); }}>Close client</button>
+          <div className="client-admin-header-actions">
+            <button className="admin-secondary client-admin-delete" disabled={busy}
+              onClick={() => setDeleteTarget(client.id)}>Permanently delete client</button>
+            <button className="admin-secondary" disabled={busy} onClick={() => {
+              setInvitation(null);
+              setDeleteTarget(null);
+              setWorkspace(null);
+            }}>Close client</button>
+          </div>
         </div>
+        {deleteTarget === client.id && <form className="admin-form client-admin-add-form" onSubmit={event =>
+          submit(event, async values => {
+            const confirmation = String(values.get("confirmation") || "").trim().toUpperCase();
+            if (confirmation !== clientNumber(client.clientNumber)) throw new Error("Enter the client number exactly as shown.");
+            const result = await api.deleteClient(token, client.id, confirmation);
+            setInvitation(null);
+            setDeleteTarget(null);
+            setWorkspace(null);
+            setClients(list => list.filter(item => item.id !== client.id));
+            setNotice(result.message);
+          })}>
+          <h3>Permanently delete {client.companyName}?</h3>
+          <p>This deletes their login, invitation, access history, workspace records, invoices and any retained portal agreements. This cannot be undone.</p>
+          <Field label={`Type ${clientNumber(client.clientNumber)} to confirm`} name="confirmation"
+            autoComplete="off" autoFocus required />
+          <div className="client-admin-header-actions">
+            <button className="admin-secondary client-admin-delete" disabled={busy}>Delete permanently</button>
+            <button className="admin-secondary" type="button" disabled={busy}
+              onClick={() => setDeleteTarget(null)}>Cancel</button>
+          </div>
+        </form>}
         <div className="client-admin-top">
           <section className="client-admin-add-form">
             <h3>Account access</h3>

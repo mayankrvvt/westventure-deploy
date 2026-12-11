@@ -191,3 +191,8 @@
     grid-column: 1 / -1;
   }
 }
+
+.client-admin-page .client-admin-delete {
+  color: #9b3030;
+  border-color: #9b3030;
+}

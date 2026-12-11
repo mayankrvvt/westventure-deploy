@@ -193,4 +193,18 @@ test("portal migration, invitation lifecycle, tenant isolation, invoices and acc
   const history = (await api(account, admin)).client.accessHistory;
   assert.ok(history.some(entry => entry.action === "Reactivated" && entry.note === "Offline reference 431"));
   assert.ok(history.some(entry => entry.action === "Expired"));
+  const confirmation = { confirmation: "CL-0010" };
+  const clientId = new mongoose.Types.ObjectId(id);
+  await db.collection("contracts").insertOne({ clientId });
+  await api(account, b.token, confirmation, 403, "DELETE");
+  await api(account, admin, { confirmation: "CL-0011" }, 400, "DELETE");
+  await api(account, admin, confirmation, 200, "DELETE");
+  await api(account, admin, confirmation, 404, "DELETE");
+  await api(account + "/records", admin, { category: "leads", title: "Late record", status: "Open" }, 404);
+  assert.equal(await db.collection("users").countDocuments({ email: aEmail }), 0);
+  for (const collection of ["clientrecords", "invoices", "contracts"]) {
+    assert.equal(await db.collection(collection).countDocuments({ clientId }), 0);
+  }
+  await api("/client/dashboard", active.token, null, 401);
+  await api("/client/dashboard", b.token);
 });

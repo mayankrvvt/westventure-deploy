@@ -93,6 +93,8 @@ The deployment runs `npm run migrate:client-portal` to initialize the new portal
 - Keep the backend running continuously for reminders. It checks at startup and every 15 minutes, sends reminders inside the five-day window, and tracks successful deliveries per client and configured admin address. The API enforces the exact access deadline regardless of reminder timing.
 - Invoices use CAD. Enter tax as a CAD amount. The portal calculates line totals and invoice totals. Clients see published invoices and can view, print, and download them.
 
+- To delete a client and their portal records, open their workspace, choose **Permanently delete client**, and type the displayed client number. This also deletes their login, invoices, and retained portal agreements. Public enquiries are separate.
+
 ## Verification
 
 Run `npm test` from `backend`. To also run the integration suite against a temporary database on a local replica set, use:

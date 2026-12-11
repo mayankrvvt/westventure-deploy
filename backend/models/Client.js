@@ -44,6 +44,7 @@ const clientSchema = new mongoose.Schema(
     },
     accessValidUntil: Date,
     accessVersion: { type: Number, default: 0 },
+    workspaceRevision: { type: Number, default: 0 },
     invitationHash: { type: String, select: false },
     invitationExpires: Date,
     reminderSent: { type: [String], default: [] },

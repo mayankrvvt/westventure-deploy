@@ -204,6 +204,44 @@ router.get("/clients/:id", async (req, res, next) => {
   } catch (error) { return next(error); }
 });
 
+router.delete("/clients/:id", async (req, res, next) => {
+  const confirmation = req.body?.confirmation;
+  if (typeof confirmation !== "string" || !/^CL-\d{4,}$/.test(confirmation)) {
+    return invalid(res, "Enter the client number to confirm permanent deletion.");
+  }
+  try {
+    const result = await mongoose.connection.transaction(async session => {
+      const client = await Client.findById(req.params.id).session(session);
+      if (!client) return "missing";
+      const number = `CL-${String(client.clientNumber).padStart(4, "0")}`;
+      if (confirmation !== number) return "mismatch";
+      const scope = { clientId: client._id };
+      // Lock the client before deleting related data so concurrent creates cannot leave orphans.
+      await Client.deleteOne({ _id: client._id }, { session });
+      await User.deleteOne({ _id: client.userId }, { session });
+      await ClientRecord.deleteMany(scope, { session });
+      await Invoice.deleteMany(scope, { session });
+      await mongoose.connection.db.collection("contracts").deleteMany(scope, { session });
+      return "deleted";
+    });
+    if (result === "missing") return missing(res);
+    if (result === "mismatch") return invalid(res, "The confirmation must match this client's number.");
+    return res.json({ message: "Client and portal records permanently deleted." });
+  } catch (error) { return next(error); }
+});
+
+async function createForClient(Model, clientId, values) {
+  return mongoose.connection.transaction(async session => {
+    // Write to the same client document as deletion, then insert the child in this transaction.
+    const parent = await Client.updateOne({ _id: clientId }, { $inc: { workspaceRevision: 1 } }, {
+      session, timestamps: false,
+    });
+    if (!parent.matchedCount) return null;
+    const [record] = await Model.create([{ clientId, ...values }], { session });
+    return record;
+  });
+}
+
 function recordFields(body, category, existing = {}) {
   const { title = existing.title, details = existing.details || "", status = existing.status || "Open",
     eventDate = existing.eventDate?.toISOString().slice(0, 10) || null,
@@ -229,12 +267,12 @@ router.post("/clients/:id/records", async (req, res, next) => {
   const values = recordFields(req.body, category);
   if (!values) return invalid(res, "Check the record fields and date.");
   try {
-    if (!await Client.exists({ _id: req.params.id })) return missing(res);
     if (category === "hr-services") {
       values.title = `EMP-${String(await allocateNumber("employee-number")).padStart(3, "0")}`;
       values.hrNumberMigrated = true;
     }
-    const record = await ClientRecord.create({ clientId: req.params.id, category, ...values });
+    const record = await createForClient(ClientRecord, req.params.id, { category, ...values });
+    if (!record) return missing(res);
     return res.status(201).json({ record });
   } catch (error) { return next(error); }
 });
@@ -265,8 +303,8 @@ router.post("/clients/:id/invoices", async (req, res, next) => {
   const fields = invoiceFields(req.body);
   if (!fields) return invalid(res, "Check the invoice number, dates, line items and tax.");
   try {
-    if (!await Client.exists({ _id: req.params.id })) return missing(res);
-    const invoice = await Invoice.create({ clientId: req.params.id, ...fields });
+    const invoice = await createForClient(Invoice, req.params.id, fields);
+    if (!invoice) return missing(res);
     return res.status(201).json({ invoice, message: invoice.published ? "Invoice published." : "Invoice saved as a draft." });
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ message: "This invoice number already exists." });

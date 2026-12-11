@@ -50,6 +50,8 @@ export const clientPortalApi = {
   adminSignIn: (values) => request("/api/admin/login", jsonBody(values)),
   adminClients: token => request(`${admin}/clients`, { token }),
   adminClient: (token, id) => request(workspace(id), { token }),
+  deleteClient: (token, id, confirmation) =>
+    request(workspace(id), { token, ...jsonBody({ confirmation }), method: "DELETE" }),
   inviteClient: (token, values) => request(`${admin}/clients`, { token, ...jsonBody(values) }),
   manageInvitation: (token, id, action) => request(`${workspace(id)}/invitation`, { token, ...jsonBody({ action }) }),
   updateAccess: (token, id, values) => request(`${workspace(id)}/access`, patch(token, values)),
