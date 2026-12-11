@@ -10,23 +10,18 @@
   gap: .55rem;
 }
 
-.client-admin-contracts {
-  margin-bottom: 1.25rem;
-}
-
-.client-admin-contracts .admin-panel-heading > div p,
 .client-admin-workspace .admin-panel-heading > div p {
   margin-top: .35rem;
   color: var(--text-600);
   font-size: .85rem;
 }
 
-.client-admin-contract-list {
+.client-admin-account-list {
   display: grid;
   gap: .65rem;
 }
 
-.client-admin-contract {
+.client-admin-account {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: .75rem;
@@ -36,7 +31,7 @@
   background: var(--paper-100);
 }
 
-.client-admin-contract.is-selected {
+.client-admin-account.is-selected {
   border-color: var(--brass-600);
 }
 
@@ -50,35 +45,9 @@
   text-align: left;
 }
 
-.client-admin-client-select > span:first-child {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-}
-
-.client-admin-client-select strong {
-  font-weight: 600;
-}
-
-.client-admin-client-select em {
-  padding: .05rem .35rem;
-  background: var(--brass-500);
-  color: var(--ink-900);
-  font-size: .65rem;
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-
-.client-admin-company {
-  font-size: .9rem;
-}
-
-.client-admin-services,
-.client-admin-signed {
+.client-admin-client-select span {
   color: var(--text-600);
-  font-size: .77rem;
+  font-size: .8rem;
 }
 
 .client-admin-workspace {
@@ -135,8 +104,7 @@
   font-size: .8rem;
 }
 
-.client-admin-record select,
-.client-admin-contracts select {
+.client-admin-record select {
   max-width: 100%;
   padding: .5rem .65rem;
   border: 1px solid var(--line);
@@ -159,11 +127,67 @@
 }
 
 @media (max-width: 500px) {
-  .client-admin-contract {
+  .client-admin-account {
     grid-template-columns: 1fr;
   }
 
-  .client-admin-contract > .admin-secondary {
+  .client-admin-account > .admin-secondary {
     justify-self: start;
+  }
+}
+
+.client-admin-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin-block: 1rem;
+}
+
+.client-admin-workspace-list {
+  grid-column: 1 / -1;
+}
+
+.client-admin-account-list,
+.client-admin-history {
+  margin-top: .8rem;
+}
+
+.client-admin-history li {
+  margin-block: .45rem;
+}
+
+.client-admin-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  border: 0;
+  padding: 0;
+}
+
+.client-admin-invoices {
+  margin-block: 1.4rem;
+}
+
+.client-admin-invoice-line {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: .65rem;
+  align-items: end;
+  padding: .7rem;
+  border: 1px solid var(--line);
+}
+
+.client-admin-invoice-line legend {
+  padding-inline: .4rem;
+}
+
+@media (max-width: 760px) {
+  .client-admin-invoice-line {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .client-admin-invoice-line label:first-of-type {
+    grid-column: 1 / -1;
   }
 }

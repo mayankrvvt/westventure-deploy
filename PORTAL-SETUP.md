@@ -1,6 +1,6 @@
 # West Ventures portal setup
 
-Start at /lead-portal. Client login opens /client/login, registration opens /client/signup and internal login opens /admin/portal. The existing /admin/login also opens the portal. Staff can reach enquiries and careers from the admin header.
+Start at `/lead-portal`. Clients sign in at `/client/login` after activating an admin invitation. Internal login opens `/admin/portal`. The existing /admin/login also opens the portal. Staff can reach enquiries and careers from the admin header.
 
 ## Current local frontend and hosted API
 
@@ -15,7 +15,7 @@ npm run connect-api -- https://west-ventures-portal-api.onrender.com
 npm run dev -- --port 5173 --strictPort
 ```
 
-Open [Lead Portal](http://localhost:5173/lead-portal). This version stores submissions and signatures in the hosted database. Use the separate sample walkthrough for fictional agreements.
+Open [Lead Portal](http://localhost:5173/lead-portal). The hosted API must run the updated backend and have completed the migration before using the new portal flows.
 
 ## Set the two administrator passwords privately
 
@@ -30,7 +30,7 @@ Save and deploy. Never send passwords or hashes in chat. After an email password
 
 ## Email and deployment
 
-For password resets and contact emails, privately configure RESEND_API_KEY and SMTP_FROM_EMAIL with a verified sender. Set CONTACT_TO_EMAIL if enquiries should go somewhere other than sales@westventures.ca. The free hosting plan limits ordinary SMTP. Local reset links must be opened on the machine running Vite. Verify actual delivery before inviting clients.
+For invitations, expiry reminders, password resets, and contact emails, privately configure RESEND_API_KEY and SMTP_FROM_EMAIL with a verified sender. Set CONTACT_TO_EMAIL if enquiries should go somewhere other than sales@westventures.ca. The free hosting plan limits ordinary SMTP. Local reset links must be opened on the machine running Vite. Verify actual delivery before inviting clients.
 
 The Render service uses the portal branch, manual deployments and the WestVentures cluster in the West Ventures Portal Atlas project. The API uses a database-scoped account. Keep Atlas network access limited to the service's current outbound ranges. Check [API health](https://west-ventures-portal-api.onrender.com/api/health) after deployment. For a public launch, change CLIENT_URL to the permitted HTTPS origins and configure public/config.js with the API origin before rebuilding. The development URL does not affect production builds.
 
@@ -38,7 +38,7 @@ To run an entirely local API instead, override VITE_API_URL in .env.development.
 
 ## Alternative — run the complete project locally
 
-Use Node 22.12+ or 24 and a MongoDB database. Back up existing production data before migration. From the extracted project directory run
+Use Node 22.12+ or 24 and a MongoDB replica set. Invitation creation and activation use transactions. Back up existing production data before migration. From the extracted project directory run
 
 ```sh
 npm ci
@@ -54,10 +54,10 @@ Edit backend/.env locally. Never commit this file or upload it to a public web d
 - Set MONGODB_URI, ADMIN_EMAIL and ADMIN_PASSWORD_HASH. Paste the generated scrypt hash unchanged. Use a strong initial admin password. The first successful admin email reset replaces the initial hash with a database hash.
 - Set JWT_SECRET to a fresh random secret, for example the output of `openssl rand -hex 48`. Existing sessions must sign in again after this upgrade.
 - For local single-server use set PORT=5050, SERVE_FRONTEND=true, CLIENT_URL=http://localhost:5050 and NODE_ENV=development. Leave public/config.js and VITE_API_URL empty for same-origin production builds.
-- Set SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, SMTP_FROM_EMAIL and CONTACT_TO_EMAIL for reset links and enquiries. Reset links use the first CLIENT_URL origin. Use HTTPS for hosted frontends. Explicit localhost origins are allowed for local development. The generic reset response protects account privacy. Check delivery and backend logs.
-- TRUST_PROXY_HOPS defaults to 0 for direct connections. Configure the actual trusted proxy count on managed hosting and restrict direct access before relying on the recorded IP.
+- Set SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, SMTP_FROM_EMAIL and CONTACT_TO_EMAIL for reset links and enquiries. Invitation and reset links use the first CLIENT_URL origin. Use HTTPS for hosted frontends. Explicit localhost origins are allowed for local development. The generic reset response protects account privacy. Check delivery and backend logs.
+- TRUST_PROXY_HOPS defaults to 0 for direct connections. Configure the actual trusted proxy count on managed hosting and restrict direct access so rate limits use the correct client IP.
 
-From backend run
+From backend run the migration described below, then start the service. For a fresh database use
 
 ```sh
 npm run migrate:client-portal
@@ -72,24 +72,40 @@ Deploy the backend to a Node host with the settings above. Set SERVE_FRONTEND=fa
 
 Extract the hosting ZIP into the domain document root. Keep .htaccess for direct navigation, merging existing rewrite rules if needed. Set window.WEST_VENTURES_API in config.js to the HTTPS backend origin without /api. Also update public/config.js for future builds. Only public frontend files belong in the web root.
 
-## What changed
+## Database migration
 
-- LeadPortal.jsx and App.jsx expose both roles. ImageSlideshow.jsx removes the pause button. The existing arrows, dots, rotation and reduced-motion preference remain.
-- ClientPortal.jsx handles registration, typed signing, welcome and returning login. Optional selections are listed on the agreement. With no selections, services remain to be confirmed. Only accounts with Staffing can submit staffing requests.
-- ClientAdmin.jsx manages the five workspace sections. Use Refresh to load new signatures. New means signed within seven days. PDFs are generated on demand from stored agreements. The existing agreement wording is in backend/services/agreement.js. Have the business approve it before accepting real signatures. Earlier contracts without a company snapshot use the existing client record for that field.
-- backend/routes, middleware and models enforce role and account ownership. Signed JWTs last eight hours and are held in tab session storage. Sign-out removes the local token. Password resets invalidate earlier sessions and expire after 30 minutes. Each internal account uses its own configured mailbox.
-- Client numbers use an atomic counter. Failed registrations may leave gaps. The repeatable migration creates indexes, advances the counter without renumbering, initializes session versions and reconciles signed accounts. Services are stored on clients and signed agreements. ClientRecord stores the five categories.
-- Dashboard responses omit account identity fields and replace registered names in free text. Staff should use client numbers and avoid identifying details, aliases or misspellings in notes. This is not a general personal-data detector.
+Stop the old API and back up the database before running the migration. Export signed agreements to your offline archive before removing the legacy collection. With `MONGODB_URI` pointed at the intended database, run from `backend`:
 
-## Checks before launch
+```sh
+npm run migrate:client-portal -- --drop-contracts
+```
 
-Run npm test from backend. For the database integration test, run `PORTAL_TEST_MONGO=mongodb://127.0.0.1:27017 npm test` with a local MongoDB server and port 51687 free. It creates and removes a random test database. It checks reset token consumption without sending email.
+For a fresh database, run `npm run migrate:client-portal`. If a legacy contracts collection exists, the migration requires the explicit flag above and drops that collection after migrating the remaining data. The migration can be rerun.
 
-Verify actual reset email delivery for both roles, proxy IP recording, the approved agreement text, PDF rendering for your clients' names and layouts on your target devices. The separate private walkthrough uses fictional data only. These ZIPs contain the real API integration.
+- Existing client IDs, numbers, passwords, assigned services, leads, calendar entries and reports are preserved. Previously active or signed clients receive one calendar month from migration. Other legacy accounts start Expired and an admin can reactivate them. Clients sign in again after the upgrade.
+- The migration seeds the client and HR counters, creates indexes, initializes access fields, and removes the legacy onboarding field. Legacy HR entries receive new EMP numbers and their free-text fields are erased. Preserve any required historical information in the offline backup.
+- Legacy invoice placeholders become unpublished drafts with the original amount as a single line item and the original date as the initial due date. Review dates, tax, and line items before publishing.
+
+## Workspace operation
+
+- Invite a client from the admin portal. The message contains a single-use link that expires after seven days. Resending replaces the previous link. A failed delivery leaves the account available for resend.
+- Activation starts a calendar month of access. Extending adds one month to the existing deadline. Reactivation starts from the current date. A custom date includes that full UTC day. The access history is visible to admins.
+- Keep the backend running continuously for reminders. It checks at startup and every 15 minutes, sends reminders inside the five-day window, and tracks successful deliveries per client and configured admin address. The API enforces the exact access deadline regardless of reminder timing.
+- Invoices use CAD. Enter tax as a CAD amount. The portal calculates line totals and invoice totals. Clients see published invoices and can view, print, and download them.
+
+## Verification
+
+Run `npm test` from `backend`. To also run the integration suite against a temporary database on a local replica set, use:
+
+```sh
+PORTAL_TEST_MONGO='mongodb://127.0.0.1:27017?replicaSet=portal' npm test
+```
+
+Port 51687 must be free. The test uses fictional addresses and intercepts outbound email. Verify live delivery with the configured sender before inviting clients.
 
 ## Optional persistent local database with Docker Compose
 
-With Docker Desktop running, configure backend/.env as above, including the admin hash and JWT secret. From the project root run `docker compose up --build`. It uses the included dist build, starts MongoDB on a private container network, runs the migration and serves the portal at http://localhost:5050/lead-portal. Rebuild dist with npm run build after frontend edits. This local option overrides MONGODB_URI and uses a named volume that survives ordinary docker compose down and restarts. Do not remove the volume if you need its records. The Compose configuration is for local development only. Docker was unavailable in the test environment.
+With Docker Desktop running, configure backend/.env as above, including the admin hash and JWT secret. From the project root run `docker compose up --build`. It uses the included dist build, starts a single-member MongoDB replica set on a private container network, runs the migration and serves the portal at http://localhost:5050/lead-portal. Rebuild dist with npm run build after frontend edits. This local option overrides MONGODB_URI and uses a named volume that survives ordinary docker compose down and restarts. Do not remove the volume if you need its records. The Compose configuration is for local development only. If the existing volume has legacy agreements, back them up, then run `docker compose run --rm portal npm run migrate:client-portal -- --drop-contracts` before starting the portal again.
 
 ## Connecting a hosted MongoDB database
 

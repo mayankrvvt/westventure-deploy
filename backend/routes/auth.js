@@ -1,13 +1,12 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
+import mongoose from "mongoose";
 import {adminAccounts} from "../services/adminAccounts.js";
 import AdminCredential from "../models/AdminCredential.js";
-import { agreementId, contractTerms } from "../services/agreement.js";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import jwt from "jsonwebtoken";
-import Client, { clientServices } from "../models/Client.js";
-import Contract from "../models/Contract.js";
-import Counter from "../models/Counter.js";
+import Client from "../models/Client.js";
+import { accessError, clientProfile, nextMonth, tokenHash, validToken } from "../services/clientAccess.js";
 import User from "../models/User.js";
 import { requireClient } from "../middleware/roleAuth.js";
 import { sendPasswordResetEmail } from "../services/passwordResetMailer.js";
@@ -30,112 +29,48 @@ const resetLimiter = rateLimit({
   message: { message: "Too many reset attempts. Please try again later." },
 });
 
-function issueToken(userId, version) {
+function issueToken(userId, version, accessVersion) {
   if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is not configured.");
   }
-  return jwt.sign({ sub: String(userId), role: "client", version }, process.env.JWT_SECRET, {
+  return jwt.sign({ sub: String(userId), role: "client", version, accessVersion }, process.env.JWT_SECRET, {
     expiresIn: "8h",
   });
 }
 
-function resetTokenHash(token) {
-  return createHash("sha256").update(token).digest("hex");
-}
-
-async function allocateClientNumber() {
-  try {
-    const counter = await Counter.findOneAndUpdate(
-      { _id: "client-number" },
-      { $inc: { sequence: 1 } },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
-    );
-    return counter.sequence;
-  } catch (error) {
-    if (error.code !== 11000) throw error;
-    const counter = await Counter.findOneAndUpdate(
-      { _id: "client-number" },
-      { $inc: { sequence: 1 } },
-      { new: true }
-    );
-    return counter.sequence;
+router.post("/client/accept-invitation", authLimiter, async (req, res, next) => {
+  const { token, password } = req.body || {};
+  if (!validToken(token) || typeof password !== "string" || password.length < 10 || password.length > 128) {
+    return res.status(400).json({ message: "Enter a valid invitation and a password of 10 to 128 characters." });
   }
-}
 
-router.post("/client/signup", authLimiter, async (req, res) => {
   try {
-    if (!process.env.JWT_SECRET) {
-      return res.status(500).json({ message: "Client authentication is not configured." });
-    }
-
-    const {
-      companyName,
-      contactPerson,
-      email,
-      phone,
-      password,
-      services = [],
-    } = req.body || {};
-    const normalizedEmail = String(email || "").trim().toLowerCase();
-    const company = typeof companyName === "string" ? companyName.trim() : "";
-    const contact = typeof contactPerson === "string" ? contactPerson.trim() : "";
-    const telephone = typeof phone === "string" ? phone.trim() : "";
-    const validServices =
-      Array.isArray(services) && services.every((service) => clientServices.includes(service));
-
-    if (
-      !company ||
-      company.length > 160 ||
-      !contact ||
-      contact.length > 120 ||
-      !emailPattern.test(normalizedEmail) ||
-      normalizedEmail.length > 254 ||
-      !/^[+()0-9. x-]+$/i.test(telephone) || telephone.replace(/\D/g,"").length < 7 ||
-      telephone.length > 40 ||
-      typeof password !== "string" ||
-      password.length < 10 ||
-      password.length > 128 ||
-      !validServices
-    ) {
-      return res.status(400).json({
-        message: "Enter valid company, contact, email, phone, password, and services.",
-      });
-    }
-
-    const user = await User.create({
-      email: normalizedEmail,
-      passwordHash: await hashPassword(password),
-    });
-
-    try {
-      const client = await Client.create({
-        userId: user._id,
-        companyName: company,
-        contactPerson: contact,
-        phone: telephone,
-        clientNumber: await allocateClientNumber(),
-        services: [...new Set(services)],
-      });
-
-      return res.status(201).json({
-        token: issueToken(user._id, user.sessionVersion),
-        client: {
-          companyName: client.companyName,
-          clientNumber: client.clientNumber,
-          services: client.services,
-          signed: false,
+    const invitationHash = tokenHash(token);
+    const passwordHash = await hashPassword(password);
+    const accepted = await mongoose.connection.transaction(async session => {
+      const now = new Date();
+      const validUntil = nextMonth(now);
+      const client = await Client.findOneAndUpdate(
+        { invitationHash, invitationExpires: { $gt: now }, accessStatus: "Invited" },
+        {
+          $set: { accessStatus: "Active", accessValidUntil: validUntil },
+          $unset: { invitationHash: 1, invitationExpires: 1 },
+          $push: { accessHistory: { action: "Activated", at: now, validUntil } },
         },
-      });
-    } catch (error) {
-      await User.deleteOne({ _id: user._id });
-      throw error;
-    }
+        { session }
+      );
+      if (!client) return false;
+      const user = await User.updateOne({ _id: client.userId }, {
+        $set: { passwordHash }, $inc: { sessionVersion: 1 },
+        $unset: { passwordResetHash: 1, passwordResetExpires: 1 },
+      }, { session });
+      if (!user.matchedCount) throw new Error("Invitation user is missing");
+      return true;
+    });
+    if (!accepted) return res.status(400).json({ message: "This invitation has expired, was revoked, or was already used." });
+    return res.json({ message: "Account activated. Please sign in." });
   } catch (error) {
-    if (error.code === 11000) {
-      return res.status(409).json({ message: "An account with this email already exists." });
-    }
-    console.error("Client signup error:", error);
-    return res.status(500).json({ message: "Unable to create the client account." });
+    return next(error);
   }
 });
 
@@ -162,15 +97,11 @@ router.post("/client/login", authLimiter, async (req, res) => {
     if (!client) {
       return res.status(403).json({ message: "This account does not have client access." });
     }
-    const signed = Boolean(await Contract.exists({ clientId: client._id }));
+    const denial = accessError(client);
+    if (denial) return res.status(403).json({ message: denial });
     return res.json({
-      token: issueToken(user._id, user.sessionVersion),
-      client: {
-        companyName: client.companyName,
-        clientNumber: client.clientNumber,
-        services: client.services,
-        signed,
-      },
+      token: issueToken(user._id, user.sessionVersion, client.accessVersion),
+      client: clientProfile(client),
     });
   } catch (error) {
     console.error("Client login error:", error);
@@ -189,8 +120,8 @@ for (const role of ["client", "admin"]) {
     try {
       if (internal && !adminAccounts().has(email)) return;
       const token = randomBytes(32).toString("hex");
-      const account = await Model.findOneAndUpdate(internal ? {_id:email} : {email},
-        {$set:{passwordResetHash:resetTokenHash(token), passwordResetExpires:new Date(Date.now()+1800000)}},
+      const account = await Model.findOneAndUpdate(internal ? {_id:email} : {email, passwordHash:{$exists:true}},
+        {$set:{passwordResetHash:tokenHash(token), passwordResetExpires:new Date(Date.now()+1800000)}},
         {upsert:internal, new:true});
       if (!account) return;
       const origin = new URL((process.env.CLIENT_URL || "http://localhost:5173").split(",")[0].trim());
@@ -205,7 +136,7 @@ for (const role of ["client", "admin"]) {
     try {
       const account = await Model.findOneAndUpdate({
         ...(internal ? {_id:{$in:[...adminAccounts().keys()]}} : {}),
-        passwordResetHash:resetTokenHash(token), passwordResetExpires:{$gt:new Date()}
+        passwordResetHash:tokenHash(token), passwordResetExpires:{$gt:new Date()}
       }, {$set:{passwordHash:await hashPassword(password)}, $inc:{sessionVersion:1},
           $unset:{passwordResetHash:1,passwordResetExpires:1}});
       if (!account) return res.status(400).json({message:"This link has expired or was already used."});
@@ -214,24 +145,6 @@ for (const role of ["client", "admin"]) {
   });
 }
 
-router.get("/client/profile", requireClient, async (req, res) => {
-  try {
-    const contract = await Contract.findOne({ clientId: req.client._id }).select("signedAt services status");
-    return res.json({
-      companyName: req.client.companyName,
-      clientNumber: req.client.clientNumber,
-      services: req.client.services,
-      agreement: contract ? null : {id:agreementId(req.client), terms:contractTerms},
-      onboardingStatus: req.client.onboardingStatus,
-      signed: Boolean(contract),
-      contract: contract
-        ? { signedAt: contract.signedAt, services: contract.services, status: contract.status }
-        : null,
-    });
-  } catch (error) {
-    console.error("Client profile error:", error);
-    return res.status(500).json({ message: "Unable to load the client profile." });
-  }
-});
+router.get("/client/profile", requireClient, (req, res) => res.json(clientProfile(req.client)));
 
 export default router;

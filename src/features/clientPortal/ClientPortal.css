@@ -52,28 +52,17 @@
 }
 
 .client-auth-card h1,
-.client-flow h1,
-.client-welcome h1,
 .client-dashboard h1 {
   font-size: clamp(2.4rem, 6vw, 4rem);
 }
 
-.client-auth-intro,
-.client-lead {
-  margin-top: .9rem;
-  color: var(--text-600);
-}
-
-.client-form,
-.client-sign-form {
+.client-form {
   display: grid;
   gap: 1rem;
   margin-top: 1.6rem;
 }
 
-.client-form label,
-.client-sign-form label,
-.client-request-form > label {
+.client-form label {
   display: grid;
   gap: .4rem;
   color: var(--text-600);
@@ -82,9 +71,7 @@
 }
 
 .client-form input:not([type="checkbox"]),
-.client-sign-form input,
-.client-request-form input,
-.client-request-form textarea {
+.client-form select {
   width: 100%;
   min-height: 46px;
   padding: .7rem .8rem;
@@ -94,59 +81,10 @@
   color: var(--text-900);
 }
 
-.client-request-form textarea {
-  resize: vertical;
-}
-
 .client-form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-}
-
-.client-service-options {
-  margin: 0;
-  padding: 1rem;
-  border: 1px solid var(--line);
-}
-
-.client-service-options legend {
-  padding-inline: .35rem;
-  font-size: .84rem;
-  font-weight: 500;
-}
-
-.client-service-options > div {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .75rem;
-}
-
-.client-service-options label,
-.client-check {
-  display: flex !important;
-  grid-template-columns: auto 1fr;
-  align-items: flex-start;
-  gap: .55rem !important;
-}
-
-.client-service-options input,
-.client-check input {
-  margin: .25rem 0 0;
-  accent-color: var(--brass-500);
-}
-
-.client-hint {
-  color: var(--text-600);
-  font-size: .76rem;
-  font-weight: 400;
-}
-
-.client-auth-card .btn,
-.client-sign-form .btn,
-.client-welcome > .btn,
-.client-request-form .btn {
-  justify-self: start;
 }
 
 .client-auth-switch {
@@ -227,17 +165,6 @@
   font-size: .82rem;
 }
 
-.client-number-pill {
-  padding: .35rem .65rem;
-  border: 1px solid var(--line);
-  background: var(--paper-200);
-  color: var(--text-900);
-  font-size: .78rem;
-  font-weight: 600;
-}
-
-.client-flow,
-.client-welcome,
 .client-dashboard {
   width: min(100%, 1120px);
   margin-inline: auto;
@@ -245,22 +172,13 @@
   padding-top: clamp(2.5rem, 6vw, 5rem);
 }
 
-.client-flow > .eyebrow,
-.client-welcome > .eyebrow {
-  margin-bottom: .85rem;
-}
-
-.client-contract-services,
-.client-welcome-card,
-.client-data-panel,
-.client-request-form {
+.client-data-panel {
   margin-top: 1.5rem;
   padding: clamp(1.1rem, 3vw, 1.8rem);
   border: 1px solid var(--line);
   background: var(--paper-card);
 }
 
-.client-contract-services > div,
 .client-chip-list {
   display: flex;
   flex-wrap: wrap;
@@ -278,76 +196,6 @@
   background: var(--paper-200);
   color: var(--text-900);
   font-size: .79rem;
-}
-
-.client-contract-scroll {
-  max-height: 340px;
-  overflow: auto;
-  margin-top: 1rem;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  background: var(--paper-100);
-}
-
-.client-contract-scroll h2,
-.client-welcome-card h2 {
-  margin-bottom: .85rem;
-  font-size: 1.65rem;
-}
-
-.client-contract-scroll p {
-  margin-top: .8rem;
-  color: var(--text-600);
-  font-size: .9rem;
-}
-
-.client-check {
-  color: var(--text-900) !important;
-}
-
-.client-sign-date {
-  color: var(--text-600);
-  font-size: .83rem;
-}
-
-.client-welcome {
-  max-width: 860px;
-}
-
-.client-welcome-card ol {
-  display: grid;
-  gap: 1rem;
-  margin: 1.2rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.client-welcome-card li {
-  display: flex;
-  gap: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-}
-
-.client-welcome-card li > span {
-  color: var(--brass-600);
-  font-size: .8rem;
-  font-weight: 600;
-}
-
-.client-welcome-card li p {
-  margin-top: .25rem;
-  color: var(--text-600);
-  font-size: .88rem;
-}
-
-.client-welcome-card .client-sign-date {
-  margin-top: 1rem;
-}
-
-.client-welcome > .client-feedback,
-.client-welcome > .btn {
-  margin-top: 1rem;
 }
 
 .client-dashboard-heading {
@@ -430,8 +278,7 @@
   background: var(--paper-100);
 }
 
-.client-record-card h3,
-.client-request-form h3 {
+.client-record-card h3 {
   font-family: var(--font-body);
   font-size: .95rem;
   font-weight: 600;
@@ -457,49 +304,6 @@
   text-align: right;
 }
 
-.client-empty-state {
-  display: grid;
-  justify-items: center;
-  gap: .75rem;
-  padding: 2.5rem 1rem;
-  border: 1px dashed var(--line);
-  color: var(--text-600);
-  text-align: center;
-  font-size: .87rem;
-}
-
-.client-hr-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
-  margin-bottom: 1rem;
-}
-
-.client-hr-summary p {
-  color: var(--text-600);
-  font-size: .86rem;
-}
-
-.client-hr-note {
-  margin-top: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  background: var(--paper-100);
-  color: var(--text-600);
-  font-size: .86rem;
-}
-
-.client-request-form {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1rem;
-  padding: 1rem;
-}
-
-.client-request-form h3 {
-  font-size: 1rem;
-}
-
 @media (max-width: 760px) {
   .client-dashboard-layout {
     grid-template-columns: 1fr;
@@ -515,8 +319,7 @@
 }
 
 @media (max-width: 540px) {
-  .client-form-row,
-  .client-service-options > div {
+  .client-form-row {
     grid-template-columns: 1fr;
   }
 
@@ -551,5 +354,130 @@
 
   .client-record-status {
     text-align: left;
+  }
+}
+
+.client-lead-filters {
+  margin: 0 0 1rem;
+}
+
+.client-calendar-heading,
+.client-invoice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  margin-bottom: .8rem;
+}
+
+.client-calendar-heading {
+  justify-content: space-between;
+}
+
+.client-calendar-scroll {
+  overflow-x: auto;
+}
+
+.client-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(80px, 1fr));
+  min-width: 560px;
+}
+
+.client-calendar > strong {
+  padding: .4rem;
+  font-size: .78rem;
+}
+
+.client-calendar-day {
+  padding: .4rem;
+  min-height: 76px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  color: var(--text-600);
+  font-size: .78rem;
+}
+
+.client-calendar-day details {
+  margin-top: .3rem;
+  padding: .25rem;
+  background: var(--paper-200);
+  color: var(--text-900);
+}
+
+.client-calendar-day summary {
+  cursor: pointer;
+}
+
+.client-invoice {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  background: white;
+  color: #222;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.client-invoice header {
+  margin-bottom: 1.25rem;
+}
+
+.client-invoice-wordmark {
+  font-family: var(--font-display);
+  color: #8a5b00;
+  font-size: 1.4rem;
+}
+
+.client-invoice table {
+  width: 100%;
+  margin-block: 1rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.client-invoice th,
+.client-invoice td {
+  padding: .45rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.client-invoice td:not(:first-child),
+.client-invoice tfoot,
+.client-invoice thead th:not(:first-child) {
+  text-align: right;
+}
+
+@media print {
+  body:has(.client-dashboard-printable) {
+    background: white;
+  }
+
+  .app:has(.client-dashboard-printable) > :not(.client-portal),
+  .client-dashboard-printable .client-dashboard-heading,
+  .client-dashboard-printable .client-section-nav,
+  .client-dashboard-printable .client-data-heading,
+  .client-dashboard-printable .client-feedback,
+  .client-dashboard-printable .client-invoice-card,
+  .client-dashboard-printable .client-invoice-actions,
+  .client-portal:has(.client-dashboard-printable) .client-topbar {
+    display: none !important;
+  }
+
+  .client-portal:has(.client-dashboard-printable),
+  .client-dashboard-printable,
+  .client-dashboard-printable .client-dashboard-layout,
+  .client-dashboard-printable .client-data-panel,
+  .client-dashboard-printable .client-record-list,
+  .client-dashboard-printable .client-invoice {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: white;
+  }
+
+  .client-invoice tr {
+    break-inside: avoid;
   }
 }

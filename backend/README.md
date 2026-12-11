@@ -8,8 +8,8 @@ Express + MongoDB API for the Careers page, lead portal, and contact form.
 
 1. Copy `backend/.env.example` to `backend/.env`.
 2. Add your MongoDB connection string and strong admin credentials.
-3. Configure SMTP settings. For Gmail, enable 2-Step Verification and create an App Password; use that value for `SMTP_PASS`, not your normal Google password.
-4. Install dependencies and start the API:
+3. Configure SMTP settings or Resend. For Gmail, enable 2-Step Verification and create an App Password; use that value for `SMTP_PASS`, not your normal Google password.
+4. Install dependencies and apply the [portal migration](../PORTAL-SETUP.md) before starting the API:
 
 ```bash
 cd backend
@@ -33,22 +33,16 @@ Configure `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `JWT_SECRET`, `MONGODB_URI`, `CL
 node scripts/hash-admin-password.js
 ```
 
-Before deploying, initialize the portal indexes and sequential client-number counter:
+Use a MongoDB replica set (such as Atlas) for atomic invitation creation and activation. Follow [portal setup](../PORTAL-SETUP.md) for migration, invitation email, and five-day expiry reminders. Run the migration before starting the updated service.
 
-```bash
-npm run migrate:client-portal
-```
+Portal routes include:
 
-The migration is safe to rerun. Client passwords and one-time password-reset tokens are hashed with Node's built-in scrypt and SHA-256 implementations. Reset links are valid for 30 minutes and sent using the configured SMTP account.
-
-Portal routes:
-
-- `POST /api/auth/client/signup`, `POST /api/auth/client/login`
-- `POST /api/auth/client/forgot-password`, `POST /api/auth/client/reset-password`
-- `GET /api/auth/client/profile`
-- `GET /api/client/dashboard`, `POST /api/client/contract`, `POST /api/client/staffing-requests`
-- `GET /api/admin/portal/contracts`, `GET /api/admin/portal/contracts/:id/pdf`
-- `GET /api/admin/portal/clients`, `/api/admin/portal/clients/:id`, and `/api/admin/portal/records/:id` for protected admin workspace management
+- `POST /api/auth/client/accept-invitation` and `POST /api/auth/client/login`
+- `POST /api/auth/client/forgot-password` and `POST /api/auth/client/reset-password`
+- `GET /api/auth/client/profile` and `GET /api/client/dashboard`
+- `GET /api/client/invoices/:id/pdf`
+- `/api/admin/portal/clients`, including access, invitations, assigned services, and workspace records
+- `/api/admin/portal/services` and `/api/admin/portal/invoices/:id`
 
 ## Contact email settings
 

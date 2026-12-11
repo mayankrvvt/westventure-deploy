@@ -18,6 +18,7 @@ async function request(path, { token, ...options } = {}) {
   }
 
   const contentType = response.headers.get("content-type") || "";
+  if (response.ok && contentType.includes("application/pdf")) return response.blob();
   const data = contentType.includes("application/json")
     ? await response.json()
     : await response.text();
@@ -32,38 +33,36 @@ function jsonBody(value) {
   return { method: "POST", body: JSON.stringify(value) };
 }
 
+const admin = "/api/admin/portal";
+const workspace = id => `${admin}/clients/${id}`;
+const patch = (token, values) => ({ token, ...jsonBody(values), method: "PATCH" });
+
 export const clientPortalApi = {
-  signUp: (values) => request("/api/auth/client/signup", jsonBody(values)),
+  acceptInvitation: (token, password) => request("/api/auth/client/accept-invitation", jsonBody({ token, password })),
   signIn: (values) => request("/api/auth/client/login", jsonBody(values)),
   forgotPassword: (email) => request("/api/auth/client/forgot-password", jsonBody({ email })),
   resetPassword: (token, password) =>
     request("/api/auth/client/reset-password", jsonBody({ token, password })),
-  profile: (token) => request("/api/auth/client/profile", { token }),
-  dashboard: (token) => request("/api/client/dashboard", { token }),
-  signContract: (token, values) => request("/api/client/contract", { token, ...jsonBody(values) }),
-  completeOnboarding: (token) => request("/api/client/onboarding/complete", { token, ...jsonBody({}) }),
-  requestStaff: (token, values) => request("/api/client/staffing-requests", { token, ...jsonBody(values) }),
-  forgotAdmin: email => request("/api/auth/admin/forgot-password",jsonBody({email})),
-  resetAdmin: (token,password) => request("/api/auth/admin/reset-password",jsonBody({token,password})),
+  dashboard: token => request("/api/client/dashboard", { token }),
+  invoicePdf: (token, id) => request(`/api/client/invoices/${id}/pdf`, { token }),
+  forgotAdmin: email => request("/api/auth/admin/forgot-password", jsonBody({ email })),
+  resetAdmin: (token, password) => request("/api/auth/admin/reset-password", jsonBody({ token, password })),
   adminSignIn: (values) => request("/api/admin/login", jsonBody(values)),
-  adminContracts: (token) => request("/api/admin/portal/contracts", { token }),
-  adminClients: (token) => request("/api/admin/portal/clients", { token }),
-  adminClient: (token, id) => request(`/api/admin/portal/clients/${id}`, { token }),
+  adminClients: token => request(`${admin}/clients`, { token }),
+  adminClient: (token, id) => request(workspace(id), { token }),
+  inviteClient: (token, values) => request(`${admin}/clients`, { token, ...jsonBody(values) }),
+  manageInvitation: (token, id, action) => request(`${workspace(id)}/invitation`, { token, ...jsonBody({ action }) }),
+  updateAccess: (token, id, values) => request(`${workspace(id)}/access`, patch(token, values)),
+  services: token => request(`${admin}/services`, { token }),
+  createService: (token, name) => request(`${admin}/services`, { token, ...jsonBody({ name }) }),
+  assignServices: (token, id, services) => request(`${workspace(id)}/services`, patch(token, { services })),
   createClientRecord: (token, id, values) =>
-    request(`/api/admin/portal/clients/${id}/records`, { token, ...jsonBody(values) }),
+    request(`${workspace(id)}/records`, { token, ...jsonBody(values) }),
   updateClientRecord: (token, id, values) =>
-    request(`/api/admin/portal/records/${id}`, { token, method: "PATCH", body: JSON.stringify(values) }),
+    request(`${admin}/records/${id}`, patch(token, values)),
   deleteClientRecord: (token, id) =>
-    request(`/api/admin/portal/records/${id}`, { token, method: "DELETE" }),
-  async contractPdf(token, id) {
-    const response = await fetch(`${API_URL}/api/admin/portal/contracts/${id}/pdf`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!response.ok) {
-      const error = await response.json().catch(() => { throw new Error("The service is unavailable. Please try again shortly."); });
-      throw new Error(error.message || "Unable to download the contract.");
-    }
-    if (!response.headers.get("content-type")?.includes("application/pdf")) throw new Error("Unable to download the contract.");
-    return response.blob();
-  },
+    request(`${admin}/records/${id}`, { token, method: "DELETE" }),
+  createInvoice: (token, id, values) =>
+    request(`${workspace(id)}/invoices`, { token, ...jsonBody(values) }),
+  updateInvoice: (token, id, values) => request(`${admin}/invoices/${id}`, patch(token, values)),
 };

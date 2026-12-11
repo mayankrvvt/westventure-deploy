@@ -23,7 +23,6 @@ const clientSchema = new mongoose.Schema(
     },
     contactPerson: {
       type: String,
-      required: true,
       trim: true,
       maxlength: 120,
     },
@@ -39,19 +38,29 @@ const clientSchema = new mongoose.Schema(
       unique: true,
       min: 1,
     },
-    services: [
-      {
-        type: String,
-        enum: clientServices,
-      },
-    ],
-    onboardingStatus: {
-      type: String,
-      enum: ["pending_contract", "active"],
-      default: "pending_contract",
+    services: [{ type: String, trim: true, maxlength: 100 }],
+    accessStatus: {
+      type: String, enum: ["Invited", "Active", "Expired", "Suspended"], required: true,
     },
+    accessValidUntil: Date,
+    accessVersion: { type: Number, default: 0 },
+    invitationHash: { type: String, select: false },
+    invitationExpires: Date,
+    reminderSent: { type: [String], default: [] },
+    reminderClaim: { key: String, until: Date },
+    accessHistory: [{
+      _id: false,
+      action: String,
+      at: Date,
+      by: String,
+      validUntil: Date,
+      note: { type: String, maxlength: 500 },
+    }],
   },
   { timestamps: true }
 );
+
+clientSchema.index({ invitationHash: 1 }, { unique: true, sparse: true });
+clientSchema.index({ accessStatus: 1, accessValidUntil: 1 });
 
 export default mongoose.model("Client", clientSchema);

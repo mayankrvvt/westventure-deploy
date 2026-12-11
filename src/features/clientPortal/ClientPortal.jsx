@@ -1,390 +1,327 @@
-import { useEffect, useMemo, useState } from "react";
-import {
-  ArrowRight,
-  BriefcaseBusiness,
-  CalendarDays,
-  FileText,
-  LogOut,
-  RefreshCw,
-  Users,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, BriefcaseBusiness, CalendarDays, FileText, LogOut, RefreshCw, Users } from "lucide-react";
 import { clientPortalApi } from "../../services/clientPortalApi";
+import { cad, clientNumber, dateLabel } from "./portalFormat";
 import "./ClientPortal.css";
 
-const serviceOptions = ["Staffing", "Campus Talent", "Lead Generation", "Brand Programs"];
 const sections = [
-  { id: "leads", label: "Leads", icon: Users },
-  { id: "calendar", label: "Calendar", icon: CalendarDays },
-  { id: "reports", label: "Monthly Report", icon: FileText },
-  { id: "invoices", label: "Invoices", icon: FileText },
-  { id: "hr-services", label: "HR Services", icon: BriefcaseBusiness },
+  ["services", "Services", BriefcaseBusiness],
+  ["leads", "Leads", Users],
+  ["calendar", "Calendar", CalendarDays],
+  ["reports", "Monthly Reports", FileText],
+  ["invoices", "Invoices", FileText],
+  ["hr-services", "HR Services", BriefcaseBusiness],
 ];
-function pageFromPath(rawPath) {
-  const path = rawPath.replace(/\/+$/, "");
-  if (path.endsWith("/signup")) return "signup";
-  if (path.endsWith("/forgot-password")) return "forgot";
-  if (path.endsWith("/reset-password")) return "reset";
-  if (path.endsWith("/contract")) return "contract";
-  if (path.endsWith("/welcome")) return "welcome";
-  if (path.endsWith("/dashboard")) return "dashboard";
-  return "login";
-}
-
-function goTo(page) {
-  const paths = {
-    login: "/client/login",
-    signup: "/client/signup",
-    forgot: "/client/forgot-password",
-    reset: "/client/reset-password",
-    contract: "/client/contract",
-    welcome: "/client/welcome",
-    dashboard: "/client/dashboard",
-  };
-  window.history.replaceState({}, "", paths[page]);
-  window.scrollTo({top:0,behavior:"instant"});
-}
+const expired = "Your access has expired. Please contact the administrator.";
+const sessionKey = "wv_client_token";
+const page = location.pathname.replace(/\/+$/, "").split("/").at(-1);
+const publicPage = ["forgot-password", "reset-password", "accept-invitation"].includes(page) ? page : "";
+const urlToken = new URLSearchParams(location.hash.slice(1)).get("token");
 
 export default function ClientPortal() {
-  const [page, setPage] = useState(() => pageFromPath(window.location.pathname));
-  const [token, setToken] = useState(() => sessionStorage.getItem("wv_client_token") || "");
-  const [form, setForm] = useState({
-    companyName: "",
-    contactPerson: "",
-    email: "",
-    phone: "",
-    password: "",
-    services: [],
-  });
-  const [profile, setProfile] = useState(null);
-  const [dashboard, setDashboard] = useState(null);
-  const [section, setSection] = useState("leads");
-  const [contractAccepted, setContractAccepted] = useState(false);
-  const [signerName, setSignerName] = useState("");
-  const [signature, setSignature] = useState("");
-  const [staffRequest, setStaffRequest] = useState({ role: "", positions: 1, details: "" });
-  const [resetPassword, setResetPassword] = useState("");
-  const [message, setMessage] = useState("");
+  const [token, setToken] = useState(() => publicPage ? "" : sessionStorage.getItem(sessionKey) || "");
+  const [loaded, setLoaded] = useState(null);
+  const [checkingDeadline, setCheckingDeadline] = useState(false);
+  const data = loaded?.token === token ? loaded.dashboard : null;
+  const setData = dashboard => setLoaded({ token, dashboard });
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [section, setSection] = useState("services");
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [invoiceId, setInvoiceId] = useState("");
+
+  function signOut(message = "") {
+    sessionStorage.removeItem(sessionKey);
+    setToken("");
+    setLoaded(null);
+    setCheckingDeadline(false);
+    setInvoiceId("");
+    setError(message);
+    history.replaceState({}, "", "/client/login");
+  }
+
+  function handleError(problem) {
+    if (token && [401, 403].includes(problem.status)) signOut(problem.message);
+    else setError(problem.message);
+  }
 
   useEffect(() => {
-    const handlePopState = () => {
-      const nextPage = pageFromPath(window.location.pathname);
-      if (!sessionStorage.getItem("wv_client_token") && ["contract", "welcome", "dashboard"].includes(nextPage)) {
-        setPage("login");
-        goTo("login");
+    if (!token) return;
+    let live = true;
+    async function refresh() {
+      try {
+        const dashboard = await clientPortalApi.dashboard(token);
+        if (live) setData(dashboard);
+      } catch (problem) {
+        if (live) handleError(problem);
+      }
+    }
+    void refresh();
+    const interval = setInterval(refresh, 30000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      live = false;
+      clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [token]);
+
+  const validUntil = data?.accessValidUntil;
+  useEffect(() => {
+    if (!token || !validUntil) return;
+    const remaining = Date.parse(validUntil) - Date.now();
+    // The regular status check covers expiry dates beyond the browser timer limit.
+    if (remaining > 2147483647) return;
+    let live = true;
+    const timer = setTimeout(async () => {
+      setCheckingDeadline(true);
+      try {
+        const dashboard = await clientPortalApi.dashboard(token);
+        if (live) setData(dashboard);
+      } catch (problem) {
+        if (live) signOut(problem.status === 403 ? problem.message : expired);
+      } finally {
+        if (live) setCheckingDeadline(false);
+      }
+    }, Math.max(remaining, 0));
+    return () => {
+      live = false;
+      clearTimeout(timer);
+      setCheckingDeadline(false);
+    };
+  }, [token, validUntil]);
+
+  async function perform(action) {
+    setBusy(true);
+    setError("");
+    try { await action(); }
+    catch (problem) { handleError(problem); }
+    finally { setBusy(false); }
+  }
+
+  async function authenticate(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    await perform(async () => {
+      const email = values.get("email");
+      const password = values.get("password");
+      if (publicPage) {
+        const result = publicPage === "accept-invitation" ? await clientPortalApi.acceptInvitation(urlToken, password)
+          : publicPage === "reset-password" ? await clientPortalApi.resetPassword(urlToken, password)
+          : await clientPortalApi.forgotPassword(email);
+        if (publicPage !== "forgot-password") {
+          sessionStorage.removeItem(sessionKey);
+          history.replaceState({}, "", location.pathname);
+        }
+        form.reset();
+        setNotice(result.message);
         return;
       }
-      setPage(nextPage);
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
-
-  useEffect(() => { setMessage(""); }, [page]);
-  const protectedPage = ["contract","welcome","dashboard"].includes(page);
-  const [ready,setReady] = useState("");
-  useEffect(() => {
-    if (!protectedPage) { setReady(""); return; }
-    if (!token) { setPage("login"); goTo("login"); return; }
-    let active = true;
-    setReady("");
-    setError("");
-    (async () => {
-      const account = await clientPortalApi.profile(token);
-      if (!active) return;
-      const destination = !account.signed ? "contract" :
-        page === "welcome" && sessionStorage.getItem("wv_welcome") === String(account.clientNumber)
-          ? "welcome" : "dashboard";
-      if (destination !== page) { setPage(destination); goTo(destination); return; }
-      const data = page === "dashboard" ? await clientPortalApi.dashboard(token) : null;
-      if (!active) return;
-      setProfile(page === "dashboard" ? null : account);
-      setDashboard(data);
-      setReady(page);
-    })().catch(err => {
-      if (!active) return;
-      signOut();
-      setError(err.message);
+      const result = await clientPortalApi.signIn({ email, password });
+      sessionStorage.setItem(sessionKey, result.token);
+      history.replaceState({}, "", "/client/dashboard");
+      setToken(result.token);
+      form.reset();
     });
-    return () => { active = false; };
-  }, [page,token]);
-
-  const runForm = async (event, action) => {
-    event.preventDefault();
-    if (loading) return;
-    setError("");
-    setMessage("");
-    setLoading(true);
-    try {
-      await action();
-    } catch (requestError) {
-      if (requestError.status === 401 && protectedPage) signOut();
-      setError(requestError.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const authenticate = (result) => {
-    sessionStorage.setItem("wv_client_token", result.token);
-    setToken(result.token);
-    sessionStorage.removeItem("wv_welcome");
-    setForm(current => ({...current,password:""}));
-    setContractAccepted(false); setSignature(""); setSignerName("");
-    const destination = result.client.signed ? "dashboard" : "contract";
-    setPage(destination); goTo(destination);
-  };
-
-  const submitContract = async (event) => {
-    await runForm(event, async () => {
-      await clientPortalApi.signContract(token, { accepted: contractAccepted, signerName, signature, agreementId:profile.agreement.id });
-      sessionStorage.setItem("wv_welcome",String(profile.clientNumber));
-      setPage("welcome");
-      goTo("welcome");
-    });
-  };
-
-  const submitStaffRequest = async (event) => {
-    await runForm(event, async () => {
-      const { record } = await clientPortalApi.requestStaff(token, staffRequest);
-      setDashboard((current) => ({
-        ...current,
-        records: [record, ...(current?.records || [])],
-      }));
-      setStaffRequest({ role: "", positions: 1, details: "" });
-      setMessage("Your staffing request has been sent to the West Ventures team.");
-    });
-  };
-
-  const signOut = () => {
-    sessionStorage.removeItem("wv_client_token");
-    sessionStorage.removeItem("wv_welcome");
-    setMessage(""); setError(""); setSection("leads"); setReady("");
-    setStaffRequest({role:"",positions:1,details:""});
-    setToken("");
-    setProfile(null);
-    setDashboard(null);
-    setPage("login");
-    goTo("login");
-  };
-
-  const visibleRecords = useMemo(
-    () => (dashboard?.records || []).filter((record) => record.category === section),
-    [dashboard, section]
-  );
-
-  if (protectedPage && ready !== page) return <main className="client-portal client-auth-page" role="status">Loading your workspace…</main>;
-
-  if (page === "login" || page === "signup" || page === "forgot" || page === "reset") {
-    return (
-      <main className="client-portal client-auth-page">
-        <div className="client-auth-card">
-          <a className="client-wordmark" href="/">WEST VENTURES <span>CLIENT PORTAL</span></a>
-          <p className="eyebrow">WEST VENTURES MARKETING INC.</p>
-          <h1>{page === "signup" ? "Create your account" : page === "forgot" ? "Reset your password" : page === "reset" ? "Choose a new password" : "Client sign in"}</h1>
-          <p className="client-auth-intro">
-            {page === "signup"
-              ? "Set up your company account to begin your onboarding."
-              : page === "forgot" || page === "reset"
-                ? "We'll help you securely get back into your client portal."
-                : "Sign in to view your services, updates, and onboarding."}
-          </p>
-          {page === "signup" && (
-            <form className="client-form" onSubmit={(event) => runForm(event, async () => {
-              const result = await clientPortalApi.signUp(form);
-              authenticate(result);
-            })}>
-              <label>Company name<input required maxLength="160" value={form.companyName} onChange={(event) => setForm({ ...form, companyName: event.target.value })} /></label>
-              <label>Contact person<input required maxLength="120" value={form.contactPerson} onChange={(event) => setForm({ ...form, contactPerson: event.target.value })} /></label>
-              <div className="client-form-row">
-                <label>Email<input type="email" required autoComplete="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
-                <label>Phone<input type="tel" required maxLength="40" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></label>
-              </div>
-              <label>Password <span className="client-hint">(at least 10 characters)</span><input type="password" minLength="10" maxLength="128" autoComplete="new-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} /></label>
-              <fieldset className="client-service-options">
-                <legend>Services of interest <span className="client-hint">(optional)</span></legend>
-                <div>{serviceOptions.map((service) => <label key={service}><input type="checkbox" checked={form.services.includes(service)} onChange={(event) => setForm((current) => ({ ...current, services: event.target.checked ? [...current.services, service] : current.services.filter((item) => item !== service) }))} />{service}</label>)}</div>
-              </fieldset>
-              <Feedback error={error} message={message} />
-              <button className="btn btn-primary" disabled={loading}>{loading ? "Creating account..." : "Create account"} <ArrowRight size={16} /></button>
-            </form>
-          )}
-          {page === "login" && (
-            <form className="client-form" onSubmit={(event) => runForm(event, async () => authenticate(await clientPortalApi.signIn({ email: form.email, password: form.password })))}>
-              <label>Email<input type="email" autoComplete="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
-              <label>Password<input type="password" autoComplete="current-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} /></label>
-              <Feedback error={error} message={message} />
-              <button className="btn btn-primary" disabled={loading}>{loading ? "Signing in..." : "Sign in"} <ArrowRight size={16} /></button>
-              <button type="button" className="client-text-link" onClick={() => { setPage("forgot"); goTo("forgot"); }}>Forgot password?</button>
-            </form>
-          )}
-          {page === "forgot" && (
-            <form className="client-form" onSubmit={(event) => runForm(event, async () => {
-              const result = await clientPortalApi.forgotPassword(form.email);
-              setMessage(result.message);
-            })}>
-              <label>Email<input type="email" autoComplete="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
-              <Feedback error={error} message={message} />
-              <button className="btn btn-primary" disabled={loading}>{loading ? "Sending..." : "Send reset link"} <ArrowRight size={16} /></button>
-            </form>
-          )}
-          {page === "reset" && (
-            <form className="client-form" onSubmit={(event) => runForm(event, async () => {
-              const result = await clientPortalApi.resetPassword(new URLSearchParams(location.hash.slice(1) || location.search).get("token"), resetPassword);
-              setMessage(result.message);
-            })}>
-              <label>New password<input type="password" minLength="10" maxLength="128" autoComplete="new-password" required value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} /></label>
-              <Feedback error={error} message={message} />
-              <button className="btn btn-primary" disabled={loading}>{loading ? "Updating..." : "Update password"} <ArrowRight size={16} /></button>
-            </form>
-          )}
-          <div className="client-auth-switch">
-            <a href="/lead-portal">Lead Portal</a> · {page !== "login" ? <> <button onClick={() => { setPage("login"); goTo("login"); }}>Sign in</button></> : <>New to West Ventures? <button onClick={() => { setPage("signup"); goTo("signup"); }}>Create an account</button></>}
-          </div>
-        </div>
-      </main>
-    );
   }
 
-  if (page === "contract") {
-    return (
-      <PortalShell clientNumber={profile?.clientNumber} onSignOut={signOut}>
-        <div className="client-flow">
-          <p className="eyebrow">STEP 1 OF 2 · SERVICE AGREEMENT</p>
-          <h1>Review your contract</h1>
-          <p className="client-lead"><strong>{profile.companyName}</strong> · Client {profile.clientNumber}</p>
-          <p className="client-lead">Please review the terms below and sign to continue with onboarding.</p>
-          <div className="client-contract-services"><strong>Services included</strong><div>{(profile?.services || []).length ? profile.services.map((service) => <span className="client-chip" key={service}>{service}</span>) : <span>Services to be confirmed with your onboarding manager.</span>}</div></div>
-          <div className="client-contract-scroll" tabIndex="0" aria-label="Contract terms">
-            <h2>Terms and conditions</h2>
-            <h3>Client rights and responsibilities</h3>
-            {profile.agreement.terms.split("\n\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-          </div>
-          <form className="client-sign-form" onSubmit={submitContract}>
-            <label className="client-check"><input type="checkbox" checked={contractAccepted} onChange={(event) => setContractAccepted(event.target.checked)} />I have read and agree to the terms and conditions.</label>
-            <div className="client-form-row">
-              <label>Signer name<input required maxLength="120" value={signerName} onChange={(event) => setSignerName(event.target.value)} /></label>
-              <label>Electronic signature (type your full name)<input required maxLength="120" value={signature} onChange={(event) => setSignature(event.target.value)} /></label>
-            </div>
-            <p className="client-sign-date">We record your typed signature, signing time and IP address with the agreement.</p>
-            <p className="client-sign-date">Signing date: {new Date().toLocaleDateString()}</p>
-            <Feedback error={error} message={message} />
-            <button className="btn btn-primary" disabled={loading || !contractAccepted || !signerName.trim() || !signature.trim()}>{loading ? "Saving contract..." : "Agree & Continue"} <ArrowRight size={16} /></button>
-          </form>
-        </div>
-      </PortalShell>
-    );
-  }
-
-  if (page === "welcome") {
-    return (
-      <PortalShell clientNumber={profile?.clientNumber} onSignOut={signOut}>
-        <div className="client-welcome">
-          <p className="eyebrow">YOUR PARTNERSHIP STARTS HERE</p>
-          <h1>Welcome, {profile?.companyName || "Client"}.</h1>
-          <p className="client-lead">Your signed services agreement is in place. Here is what happens next.</p>
-          <section className="client-welcome-card">
-            <h2>Your onboarding procedure</h2>
-            <ol>
-              <li><span>01</span><div><strong>Confirm your service scope</strong><p>We will review your selected services and confirm requirements, deliverables, and timelines.</p></div></li>
-              <li><span>02</span><div><strong>Meet your onboarding manager</strong><p>Your onboarding manager will help you through your process.</p></div></li>
-              <li><span>03</span><div><strong>Track everything in your portal</strong><p>Follow leads, calendar updates, reports, invoices, and HR service requests in one place.</p></div></li>
-            </ol>
-          </section>
-          <section className="client-welcome-card">
-            <h2>Your contracted services</h2>
-            <div className="client-chip-list">{(profile?.services || []).length ? profile.services.map((service) => <span className="client-chip" key={service}>{service}</span>) : <span>To be confirmed with your onboarding manager</span>}</div>
-            <p>The agreement covers the selected services. Scope, fees and timelines are confirmed separately in writing.</p>
-            <p className="client-sign-date">Agreement signed {profile?.contract?.signedAt ? new Date(profile.contract.signedAt).toLocaleString() : "successfully"}.</p>
-          </section>
-          <Feedback error={error} message={message} />
-          <button className="btn btn-primary" disabled={loading} onClick={() => runForm({ preventDefault() {} }, async () => {
-            await clientPortalApi.completeOnboarding(token);
-            sessionStorage.removeItem("wv_welcome");
-            setPage("dashboard");
-            goTo("dashboard");
-          })}>{loading ? "Loading dashboard..." : "Continue to Dashboard"} <ArrowRight size={16} /></button>
-        </div>
-      </PortalShell>
-    );
-  }
-
-  const currentSection = sections.find((item) => item.id === section) || sections[0];
-  return (
-    <PortalShell clientNumber={dashboard?.clientNumber} onSignOut={signOut}>
-      <div className="client-dashboard">
-        <div className="client-dashboard-heading">
-          <div><p className="eyebrow">CLIENT PORTAL</p><h1>Client {dashboard?.clientNumber || "—"}</h1><p>Your West Ventures services at a glance.</p></div>
-          <button disabled={loading} className="client-refresh" onClick={e => runForm(e,async()=>setDashboard(await clientPortalApi.dashboard(token)))}><RefreshCw size={16} /> Refresh</button>
-        </div>
-        <div className="client-dashboard-layout">
-          <nav className="client-section-nav" aria-label="Client dashboard sections">
-            {sections.map(({ id, label, icon: Icon }) => <button key={id} className={section === id ? "is-active" : ""} aria-current={section===id ? "page" : undefined} onClick={() => {setSection(id);setMessage("");setError("");}}><Icon size={17} />{label}</button>)}
-          </nav>
-          <section className="client-data-panel">
-            <div className="client-data-heading"><div><p className="eyebrow">YOUR ACCOUNT</p><h2>{currentSection.label}</h2></div></div>
-            <Feedback error={error} message={message} />
-            {section === "hr-services" ? (
-              <>
-                <div className="client-hr-summary">
-                  {(dashboard?.services || []).filter((service) => ["Staffing", "Campus Talent"].includes(service)).length
-                    ? (dashboard?.services || []).filter((service) => ["Staffing", "Campus Talent"].includes(service)).map((service) => <span className="client-chip" key={service}>{service}</span>)
-                    : <p>No staffing or campus talent service is selected yet. Contact your onboarding manager to discuss adding one.</p>}
-                </div>
-                {["Staffing requests","Candidates shared or placed","Campus talent programs"].map(group => {
-                  const rows = visibleRecords.filter(item => hrGroup(item.programType) === group);
-                  return <section className="hr-group" key={group}><h3>{group}</h3>
-                    <div className="client-record-list">{rows.length ? rows.map(record => <RecordCard key={record._id} record={record}/>) : <p>No entries yet.</p>}</div>
-                  </section>;
-                })}
-                {dashboard?.services.includes("Staffing") ? (
-                  <form className="client-request-form" onSubmit={submitStaffRequest}>
-                    <h3>Request New Staff</h3>
-                    <div className="client-form-row"><label>Role<input required maxLength="180" value={staffRequest.role} onChange={(event) => setStaffRequest({ ...staffRequest, role: event.target.value })} /></label><label>Number of positions<input type="number" min="1" max="500" required value={staffRequest.positions} onChange={(event) => setStaffRequest({ ...staffRequest, positions: event.target.value })} /></label></div>
-                    <label>Requirements or notes<textarea rows="3" maxLength="4000" value={staffRequest.details} onChange={(event) => setStaffRequest({ ...staffRequest, details: event.target.value })} /></label>
-                    <button className="btn btn-primary" disabled={loading}>{loading ? "Sending request..." : "Submit request"} <ArrowRight size={16} /></button>
-                  </form>
-                ) : <p className="client-hr-note">To request new staff, contact your onboarding manager about adding Staffing to your services.</p>}
-              </>
-            ) : <div className="client-record-list">{visibleRecords.map((record) => <RecordCard key={record._id} record={record} />)}{visibleRecords.length === 0 && <EmptyState text={`No ${currentSection.label.toLowerCase()} to show yet.`} />}</div>}
-          </section>
+  if (!token) {
+    const emailOnly = publicPage === "forgot-password";
+    const newPassword = publicPage === "accept-invitation" || publicPage === "reset-password";
+    const title = publicPage === "accept-invitation" ? "Activate your account"
+      : newPassword ? "Choose a new password" : emailOnly ? "Reset your password" : "Client sign in";
+    return <main className="client-portal client-auth-page">
+      <div className="client-auth-card">
+        <a className="client-wordmark" href="/">WEST VENTURES <span>CLIENT PORTAL</span></a>
+        <h1>{title}</h1>
+        {(!notice || !newPassword) && <form className="client-form" onSubmit={authenticate}>
+          {!newPassword && <label>Email<input name="email" type="email" autoComplete="email" required /></label>}
+          {!emailOnly && <label>{newPassword ? "New password (10 to 128 characters)" : "Password"}
+            <input name="password" type="password" minLength={newPassword ? 10 : 1} maxLength={128}
+              autoComplete={newPassword ? "new-password" : "current-password"} required />
+          </label>}
+          <button className="btn btn-primary" disabled={busy}>
+            {emailOnly ? "Send reset link" : newPassword ? "Set password" : "Sign in"} <ArrowRight size={16} />
+          </button>
+        </form>}
+        <Feedback error={error} notice={notice} />
+        <div className="client-auth-switch">
+          <a href="/lead-portal">Lead Portal</a> · {publicPage ? <a href="/client/login">Sign in</a>
+            : <a href="/client/forgot-password">Forgot password?</a>}
         </div>
       </div>
-    </PortalShell>
-  );
+    </main>;
+  }
+
+  if (!data || checkingDeadline) return <main className="client-portal client-auth-page">
+    <div className="client-auth-card">
+      <p role="status">{error ? "Your workspace is unavailable." : "Loading your workspace…"}</p>
+      <Feedback error={error} />
+      <button className="client-text-link" onClick={() => signOut()}>Sign out</button>
+    </div>
+  </main>;
+
+  const records = data.records.filter(record => record.category === section);
+  const statuses = [...new Set(records.map(record => record.status))].sort();
+  const visible = section === "leads" ? records.filter(record =>
+    (!status || record.status === status) &&
+    `${record.title} ${record.details || ""}`.toLowerCase().includes(search.trim().toLowerCase())) : records;
+  const invoice = data.invoices.find(item => item._id === invoiceId);
+  const label = sections.find(([id]) => id === section)[1];
+
+  async function verifyInvoice(id, action) {
+    await perform(async () => {
+      const dashboard = await clientPortalApi.dashboard(token);
+      const current = dashboard.invoices.find(item => item._id === id);
+      setData(dashboard);
+      if (!current) throw new Error("Invoice is no longer available.");
+      if (sessionStorage.getItem(sessionKey) === token) await action(current);
+    });
+  }
+
+  function download(current) {
+    return perform(async () => {
+      const blob = await clientPortalApi.invoicePdf(token, current._id);
+      if (sessionStorage.getItem(sessionKey) !== token) return;
+      const url = URL.createObjectURL(blob);
+      const link = Object.assign(document.createElement("a"), { href: url, download: `invoice-${current.invoiceNumber}.pdf` });
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    });
+  }
+
+  return <main className="client-portal client-portal-shell">
+    <header className="client-topbar">
+      <a className="client-wordmark" href="/">WEST VENTURES <span>CLIENT PORTAL</span></a>
+      <div className="client-topbar-actions"><button onClick={() => signOut()}><LogOut size={15} /> Sign out</button></div>
+    </header>
+    <div className={`client-dashboard${section === "invoices" && invoice ? " client-dashboard-printable" : ""}`}>
+      <div className="client-dashboard-heading">
+        <div><h1>{data.companyName}</h1><p>{clientNumber(data.clientNumber)} · Access valid until {dateLabel(validUntil)} (UTC)</p></div>
+        <button className="client-refresh" disabled={busy} onClick={() => perform(async () => setData(await clientPortalApi.dashboard(token)))}>
+          <RefreshCw size={16} /> Refresh
+        </button>
+      </div>
+      <div className="client-dashboard-layout">
+        <nav className="client-section-nav" aria-label="Client dashboard sections">
+          {sections.map(([id, title, Icon]) => <button key={id} className={section === id ? "is-active" : ""}
+            aria-current={section === id ? "page" : undefined} onClick={() => { setSection(id); setError(""); }}>
+            <Icon size={17} /> {title}
+          </button>)}
+        </nav>
+        <section className="client-data-panel">
+          <div className="client-data-heading"><h2>{label}</h2></div>
+          <Feedback error={error} />
+          {section === "services" && <div className="client-chip-list">{data.services.length
+            ? data.services.map(service => <span className="client-chip" key={service}>{service}</span>)
+            : <p>No services assigned.</p>}</div>}
+          {section === "leads" && <div className="client-form client-form-row client-lead-filters">
+            <label>Search leads<input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
+            <label>Status<select value={status} onChange={event => setStatus(event.target.value)}><option value="">All statuses</option>
+              {statuses.map(value => <option key={value}>{value}</option>)}</select></label>
+          </div>}
+          {section === "calendar" && <Calendar records={records} />}
+          {section === "invoices" && <div className="client-record-list">
+            {!data.invoices.length && <p>No published invoices.</p>}
+            {data.invoices.map(item => <article className="client-record-card client-invoice-card" key={item._id}>
+              <div><h3>{item.invoiceNumber}</h3><p>Due {dateLabel(item.dueDate)} · {cad(item.totalCents)} CAD · {item.status}</p></div>
+              <button className="client-refresh" disabled={busy} onClick={() => verifyInvoice(item._id, () => setInvoiceId(item._id))}>View invoice</button>
+            </article>)}
+            {invoice && <>
+              <div className="client-invoice-actions">
+                <button className="client-refresh" disabled={busy} onClick={() => download(invoice)}>Download PDF</button>
+                <button className="client-refresh" disabled={busy} onClick={() => verifyInvoice(invoice._id, () => requestAnimationFrame(() => window.print()))}>Print</button>
+                <button className="client-refresh" onClick={() => setInvoiceId("")}>Close invoice</button>
+              </div>
+              <Invoice invoice={invoice} client={data} />
+            </>}
+          </div>}
+          {["leads", "hr-services", "reports"].includes(section) && <div className="client-record-list">
+            {visible.length ? visible.map(record => <RecordCard key={record._id} record={record} />) : <p>No entries found.</p>}
+          </div>}
+        </section>
+      </div>
+    </div>
+  </main>;
 }
 
-function PortalShell({ children, clientNumber, onSignOut }) {
-  return (
-    <main className="client-portal client-portal-shell">
-      <header className="client-topbar">
-        <a className="client-wordmark" href="/">WEST VENTURES <span>CLIENT PORTAL</span></a>
-        <div className="client-topbar-actions">{clientNumber && <span className="client-number-pill">Client {clientNumber}</span>}<button onClick={onSignOut}><LogOut size={15} />Sign out</button></div>
-      </header>
-      {children}
-    </main>
-  );
-}
-
-function Feedback({ error, message }) {
-  return <>{error && <div className="client-feedback is-error" role="alert">{error}</div>}{message && <div className="client-feedback is-success" role="status">{message}</div>}</>;
-}
-
-function hrGroup(type) {
-  if (/candidate|placed|shared/i.test(type)) return "Candidates shared or placed";
-  if (/campus|program/i.test(type)) return "Campus talent programs";
-  return "Staffing requests";
+function Feedback({ error, notice }) {
+  return <>{error && <div className="client-feedback is-error" role="alert">{error}</div>}
+    {notice && <div className="client-feedback is-success" role="status">{notice}</div>}</>;
 }
 
 function RecordCard({ record }) {
   return <article className="client-record-card">
-    <div><h3>{record.title}</h3>{record.details && <p>{record.details}</p>}{record.programType && <small>{record.programType}</small>}{record.amount != null && <small>{Number(record.amount).toLocaleString("en-CA", { style: "currency", currency: "CAD" })}</small>}</div>
-    <span className="client-record-status">{record.positions ? `${record.positions} position${record.positions === 1 ? "" : "s"} · ` : ""}{record.status}</span>
-    {record.eventDate && <time>{new Date(record.eventDate).toLocaleDateString("en-CA",{timeZone:"UTC"})}</time>}
+    <div><h3>{record.title}</h3>{record.details && <p>{record.details}</p>}
+      {(record.programType || record.positions > 0) && <small>
+        {[record.programType, record.positions > 0 && `${record.positions} positions`].filter(Boolean).join(" · ")}
+      </small>}
+      {record.amount != null && <small>{cad(Math.round(record.amount * 100))} CAD</small>}
+    </div>
+    <span className="client-record-status">{record.status}</span>
+    {record.eventDate && <time dateTime={dateLabel(record.eventDate)}>{dateLabel(record.eventDate)}</time>}
   </article>;
 }
 
-function EmptyState({ text }) {
-  return <div className="client-empty-state"><span className="rule" /><p>{text}</p></div>;
+function Calendar({ records }) {
+  const [month, setMonth] = useState(() => {
+    const now = new Date();
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  });
+  const year = month.getUTCFullYear();
+  const monthIndex = month.getUTCMonth();
+  const days = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  const entries = new Map();
+  for (const record of records) {
+    const key = dateLabel(record.eventDate);
+    if (!entries.has(key)) entries.set(key, []);
+    entries.get(key).push(record);
+  }
+  const move = step => setMonth(new Date(Date.UTC(year, monthIndex + step, 1)));
+  return <section aria-label="Monthly schedule">
+    <div className="client-calendar-heading">
+      <button className="client-refresh" onClick={() => move(-1)}>Previous</button>
+      <strong>{month.toLocaleDateString("en-CA", { month: "long", year: "numeric", timeZone: "UTC" })}</strong>
+      <button className="client-refresh" onClick={() => move(1)}>Next</button>
+    </div>
+    <div className="client-calendar-scroll"><div className="client-calendar">
+      {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(name => <strong key={name}>{name}</strong>)}
+      {Array.from({ length: month.getUTCDay() }, (_, index) => <span key={`blank-${index}`} />)}
+      {Array.from({ length: days }, (_, index) => {
+        const date = dateLabel(new Date(Date.UTC(year, monthIndex, index + 1)));
+        return <div className="client-calendar-day" key={date}>
+          <time dateTime={date}>{index + 1}</time>
+          {(entries.get(date) || []).map(record => <details key={record._id}><summary>{record.title}</summary>
+            <p>{record.status}</p>{record.details && <p>{record.details}</p>}</details>)}
+        </div>;
+      })}
+    </div></div>
+  </section>;
+}
+
+function Invoice({ invoice, client }) {
+  return <article className="client-invoice" aria-label={`Invoice ${invoice.invoiceNumber}`}>
+    <header>
+      <strong className="client-invoice-wordmark">WEST VENTURES</strong>
+      <p>West Ventures Marketing Inc.<br />BC, Canada<br />westventures.ca · sales@westventures.ca</p>
+    </header>
+    <h3>Invoice {invoice.invoiceNumber}</h3>
+    <p>Bill to {client.companyName} · {clientNumber(client.clientNumber)}</p>
+    <p>Issued {dateLabel(invoice.date)} · Due {dateLabel(invoice.dueDate)} · {invoice.status}</p>
+    <table>
+      <thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead>
+      <tbody>{invoice.items.map((item, index) => <tr key={index}>
+        <td>{item.description}</td><td>{item.quantity}</td><td>{cad(item.unitCents)}</td><td>{cad(item.quantity * item.unitCents)}</td>
+      </tr>)}</tbody>
+      <tfoot>
+        <tr><th scope="row" colSpan={3}>Subtotal</th><td>{cad(invoice.subtotalCents)}</td></tr>
+        <tr><th scope="row" colSpan={3}>Tax</th><td>{cad(invoice.taxCents)}</td></tr>
+        <tr><th scope="row" colSpan={3}>Total CAD</th><td>{cad(invoice.totalCents)}</td></tr>
+      </tfoot>
+    </table>
+    {invoice.notes && <><h4>Notes</h4><p>{invoice.notes}</p></>}
+  </article>;
 }

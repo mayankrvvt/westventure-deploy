@@ -15,6 +15,7 @@ import contactRouter from "./routes/contact.js";
 import authRouter from "./routes/auth.js";
 import clientPortalRouter from "./routes/clientPortal.js";
 import adminPortalRouter from "./routes/adminPortal.js";
+import { startAccessReminders } from "./services/accessReminders.js";
 import { verifyPassword } from "./services/passwords.js";
 
 const app = express();
@@ -310,6 +311,7 @@ async function start() {
       PORT,
       "0.0.0.0",
       () => {
+        startAccessReminders();
         console.log(
           `West Ventures API running on port ${PORT}`
         );
