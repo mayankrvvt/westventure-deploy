@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createContractPdf } from "../services/contractPdf.js";
+import { createInvoicePdf } from "../services/invoicePdf.js";
+import { nextMonth } from "../services/clientAccess.js";
+import { invoiceFields } from "../services/invoices.js";
 import { hashPassword, verifyPassword } from "../services/passwords.js";
 
 test("password hashes are salted and verify only the matching password", async () => {
@@ -13,22 +15,18 @@ test("password hashes are salted and verify only the matching password", async (
   assert.equal(await verifyPassword("client-password-123", "plaintext"), false);
 });
 
-test("signed contract PDF includes signer, services, timestamp, and agreement terms", async () => {
-  const pdf = await createContractPdf({
-    clientNumber: 8,
-    companyName: "Example Immigration",
-    contract: {
-      signerName: "Taylor Example",
-      signature: "Taylor Example",
-      signedAt: new Date("2026-12-01T10:00:00.000Z"),
-      services: ["Staffing", "Campus Talent"],
-      ipAddress: "127.0.0.1",
-      terms: "The client and West Ventures agree to the service terms.",
-    },
+test("invoice totals use integer cents and a PDF can be produced", async () => {
+  const invoice = invoiceFields({
+    invoiceNumber: "INV-001", date: "2026-12-01", dueDate: "2026-12-15",
+    items: [{ description: "Staffing services", quantity: 3, unitPrice: "4.25" }],
+    tax: "1.05", published: true,
   });
-  const source = pdf.toString("ascii");
+  assert.equal(invoice.totalCents, 1380);
+  const pdf = await createInvoicePdf(invoice, { clientNumber: 8, companyName: "Example Immigration" });
+  assert.match(pdf.toString("ascii"), /^%PDF-/);
+  assert.match(pdf.toString("ascii"), /FontFile2/);
+});
 
-  assert.ok(source.startsWith("%PDF-"));
-  assert.match(source,/FontFile2/);
-  assert.ok(source.trimEnd().endsWith("%%EOF"));
+test("one calendar month clamps to the last day of a shorter month", () => {
+  assert.equal(nextMonth(new Date("2027-01-31T12:00:00Z")).toISOString(), "2027-02-28T12:00:00.000Z");
 });

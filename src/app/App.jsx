@@ -46,7 +46,8 @@ export default function App() {
   const isLeadPortalPage = path === "/lead-portal";
   const isAdminLoginPage = path === "/admin/login";
   const isClientAdminPage = path === "/admin/portal" || path === "/admin" || path === "/admin/reset-password";
-  const isClientPortalPage = path.startsWith("/client");
+  const isClientPortalPage = ["/client", "/client/login", "/client/forgot-password", "/client/reset-password",
+    "/client/accept-invitation", "/client/dashboard"].includes(path);
   const isJobDetailsPage = path.startsWith("/careers/") && path.split("/")[2];
 
   // =========================

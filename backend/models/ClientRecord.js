@@ -1,5 +1,8 @@
 import mongoose from "mongoose";
 
+export const hrStatuses = ["Open", "Requested", "In progress", "Shared", "Placed", "Completed", "On hold"];
+export const hrTypes = ["Staffing request", "Candidate shared", "Candidate placed", "Campus talent program"];
+
 const clientRecordSchema = new mongoose.Schema(
   {
     clientId: {
@@ -31,6 +34,7 @@ const clientRecordSchema = new mongoose.Schema(
       maxlength: 60,
       default: "Open",
     },
+    hrNumberMigrated: { type: Boolean },
     positions: {
       type: Number,
       min: 0, max: 500, validate: Number.isInteger,

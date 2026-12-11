@@ -1,3 +1,4 @@
+import { accessError } from "../services/clientAccess.js";
 import {adminAccounts} from "../services/adminAccounts.js";
 import User from "../models/User.js";
 import AdminCredential from "../models/AdminCredential.js";
@@ -34,6 +35,11 @@ export function requireClient(req, res, next) {
       if (!client) {
         return res.status(403).json({ message: "Client account not found." });
       }
+
+      const denial = accessError(client);
+      if (denial) return res.status(403).json({ message: denial });
+      if (req.session.accessVersion !== client.accessVersion)
+        return res.status(401).json({ message: "Please sign in again." });
 
       req.client = client;
       return next();

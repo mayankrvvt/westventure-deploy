@@ -1,6 +1,6 @@
 import Navbar from "../../components/Navbar";
 import {
-  LogIn, UserPlus, Shield,
+  LogIn, Shield,
   ShieldCheck,
   Users,
   BriefcaseBusiness,
@@ -44,9 +44,6 @@ export default function LeadPortal() {
           <nav className="account-buttons" aria-label="Account access">
             <a href="/client/login" className="btn btn-primary">
               <LogIn size={18} aria-hidden="true" /> Client login
-            </a>
-            <a href="/client/signup" className="btn account-register">
-              <UserPlus size={18} aria-hidden="true" /> Create account
             </a>
             <a href="/admin/portal" className="btn account-admin">
               <Shield size={17} aria-hidden="true" /> Admin login

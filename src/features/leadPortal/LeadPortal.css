@@ -691,10 +691,8 @@
 }
 .account-buttons .btn svg { flex-shrink: 0; }
 .account-buttons .btn-primary { border-color:var(--brass-500); }
-.account-buttons .account-register { background:var(--paper-card); border-color:var(--brass-600); }
 .account-buttons .account-admin { background:var(--ink-800); color:var(--text-inverse); border-color:var(--ink-800); }
 .account-buttons .btn:hover { transform:translateY(-2px); box-shadow:0 5px 12px rgba(17,17,17,.13); }
-.account-buttons .account-register:hover { background:var(--brass-100); }
 .account-buttons .account-admin:hover { background:var(--ink-700); color:var(--brass-500); }
 .account-buttons .btn:active { transform:translateY(0); box-shadow:none; }
 .account-buttons .btn:focus-visible { outline:3px solid var(--brass-600); outline-offset:3px; }
