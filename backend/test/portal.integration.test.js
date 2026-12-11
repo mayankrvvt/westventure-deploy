@@ -90,7 +90,7 @@ test("portal migration, invitation lifecycle, tenant isolation, invoices and acc
     const mail = (await readFile(mailLog, "utf8")).trim().split("\n").map(line => JSON.parse(line));
     return mail.filter(message => message.to === email).at(-1).text.match(/#token=([a-f0-9]{64})/)[1];
   };
-  const invite = email => api("/admin/portal/clients", admin, { companyName: email, email, phone: "+1 555 123 4567" }, 201);
+  const invite = (email, delivery) => api("/admin/portal/clients", admin, { companyName: email, email, phone: "+1 555 123 4567", delivery }, 201);
   const accept = (token, expected = 200) => api("/auth/client/accept-invitation", null, { token, password }, expected);
   const login = (email, expected = 200) => api("/auth/client/login", null, { email, password }, expected);
   const aEmail = "client-a@example.org", bEmail = "client-b@example.org";
@@ -107,13 +107,24 @@ test("portal migration, invitation lifecycle, tenant isolation, invoices and acc
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: current, password }),
   })));
   assert.deepEqual(acceptResults.map(result => result.status).sort(), [200, 400]);
-  const { clientId: secondId } = await invite(bEmail);
-  const secondInvite = await readToken(bEmail);
+  const mailBeforeManual = await readFile(mailLog, "utf8");
+  const { clientId: secondId, url: manualUrl } = await invite(bEmail, "manual");
+  const manual = new URL(manualUrl);
+  assert.equal(manual.origin, env.CLIENT_URL);
+  assert.equal(manual.pathname, "/client/accept-invitation");
+  const secondInvite = new URLSearchParams(manual.hash.slice(1)).get("token");
+  assert.match(secondInvite, /^[a-f0-9]{64}$/);
+  const secondAccount = `/admin/portal/clients/${secondId}`;
+  assert.ok(!JSON.stringify(await api(secondAccount, admin)).includes(secondInvite));
   await db.collection("clients").updateOne({ _id: new mongoose.Types.ObjectId(secondId) },
     { $set: { invitationExpires: new Date(Date.now() - 1000) } });
   await accept(secondInvite, 400);
-  await api(`/admin/portal/clients/${secondId}/invitation`, admin, { action: "resend" });
-  await accept(await readToken(bEmail));
+  const replacement = await api(secondAccount + "/invitation", admin, { action: "link" });
+  const replacementToken = new URLSearchParams(new URL(replacement.url).hash.slice(1)).get("token");
+  assert.notEqual(replacementToken, secondInvite);
+  assert.equal(await readFile(mailLog, "utf8"), mailBeforeManual);
+  await accept(replacementToken);
+  await api(secondAccount + "/invitation", admin, { action: "link" }, 404);
   await api("/auth/client/signup", null, {}, 404);
   await api("/client/contract", null, {}, 404);
   const a = await login(aEmail);

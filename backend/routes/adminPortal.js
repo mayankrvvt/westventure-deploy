@@ -44,7 +44,7 @@ async function deliverInvitation(res, client, email, url, status = 200) {
   } catch {
     return res.status(status).json({
       clientId: client._id,
-      message: "The invitation was saved, but email delivery could not be confirmed. Check your mail settings and resend.",
+      message: "The invitation was saved, but email delivery could not be confirmed. Create an invitation link to share manually, or check your mail settings and resend.",
     });
   }
 }
@@ -58,6 +58,8 @@ router.get("/clients", async (req, res, next) => {
 });
 
 router.post("/clients", async (req, res, next) => {
+  const delivery = req.body?.delivery ?? "email";
+  if (!["email", "manual"].includes(delivery)) return invalid(res, "Choose email or manual delivery.");
   const companyName = typeof req.body?.companyName === "string" ? req.body.companyName.trim() : "";
   const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
   const phone = typeof req.body?.phone === "string" ? req.body.phone.trim() : "";
@@ -79,6 +81,9 @@ router.post("/clients", async (req, res, next) => {
       }], { session });
       return account;
     });
+    if (delivery === "manual") {
+      return res.status(201).json({ clientId: client._id, url, message: "Invitation link created." });
+    }
     return await deliverInvitation(res, client, email, url, 201);
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ message: "An account with this email already exists." });
@@ -88,10 +93,10 @@ router.post("/clients", async (req, res, next) => {
 
 router.post("/clients/:id/invitation", async (req, res, next) => {
   const action = req.body?.action;
-  if (!["resend", "revoke"].includes(action)) return invalid(res, "Choose resend or revoke.");
+  if (!["resend", "revoke", "link"].includes(action)) return invalid(res, "Choose resend, revoke, or create link.");
   try {
     const now = new Date();
-    const token = action === "resend" ? randomBytes(32).toString("hex") : null;
+    const token = action === "revoke" ? null : randomBytes(32).toString("hex");
     const url = token && invitationUrl(token);
     const client = await Client.findOneAndUpdate(
       { _id: req.params.id, accessStatus: "Invited" },
@@ -99,12 +104,13 @@ router.post("/clients/:id/invitation", async (req, res, next) => {
         ...(token
           ? { $set: { invitationHash: tokenHash(token), invitationExpires: new Date(+now + 7 * day) } }
           : { $unset: { invitationHash: 1, invitationExpires: 1 } }),
-        $push: { accessHistory: { action: token ? "Invitation resent" : "Invitation revoked", at: now, by: req.admin.email } },
+        $push: { accessHistory: { action: { resend: "Invitation resent", revoke: "Invitation revoked", link: "Invitation link created" }[action], at: now, by: req.admin.email } },
       },
       { new: true }
     ).populate("userId", "email");
     if (!client) return missing(res, "Invited client not found.");
     if (!token) return res.json({ message: "Invitation revoked." });
+    if (action === "link") return res.json({ clientId: client._id, url, message: "New invitation link created." });
     return await deliverInvitation(res, client, client.userId.email, url);
   } catch (error) { return next(error); }
 });

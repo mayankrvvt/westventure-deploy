@@ -21,6 +21,7 @@ export default function ClientAdmin() {
   const [clients, setClients] = useState(null);
   const [catalog, setCatalog] = useState([]);
   const [workspace, setWorkspace] = useState(null);
+  const [invitation, setInvitation] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -30,6 +31,7 @@ export default function ClientAdmin() {
     setToken("");
     setClients(null);
     setWorkspace(null);
+    setInvitation(null);
   }
 
   async function run(action) {
@@ -121,10 +123,15 @@ export default function ClientAdmin() {
       {clients && <div className="client-admin-top">
         <section className="admin-panel">
           <h2>Invite a client</h2>
-          <form className="admin-form" onSubmit={event => submit(event, async (values, form) => {
-            const result = await api.inviteClient(token, Object.fromEntries(values));
+          <form className="admin-form" onSubmit={event => submit(event, async (values, form, delivery) => {
+            setInvitation(null);
+            const result = await api.inviteClient(token, { ...Object.fromEntries(values), delivery: delivery || "manual" });
             form.reset();
             await refresh(result.clientId);
+            if (result.url) {
+              setInvitation(result);
+              requestAnimationFrame(() => document.getElementById("manual-invitation")?.scrollIntoView({ block: "center" }));
+            }
             setNotice(result.message);
           })}>
             <Field label="Company name" name="companyName" maxLength={160} required />
@@ -132,7 +139,10 @@ export default function ClientAdmin() {
               <Field label="Email" name="email" type="email" maxLength={254} required />
               <Field label="Phone" name="phone" type="tel" maxLength={40} required />
             </div>
-            <button className="btn btn-primary" disabled={busy}>Send Invitation</button>
+            <div className="client-admin-header-actions">
+              <button className="btn btn-primary" value="manual" disabled={busy}>Create invitation link</button>
+              <button className="admin-secondary" value="email" disabled={busy}>Send by email</button>
+            </div>
           </form>
         </section>
         <section className="admin-panel">
@@ -152,6 +162,7 @@ export default function ClientAdmin() {
           <div className="client-admin-account-list">
             {clients.map(item => <article className={`client-admin-account ${item.id === client?.id ? "is-selected" : ""}`} key={item.id}>
               <button className="client-admin-client-select" disabled={busy} onClick={() => run(async () => {
+                setInvitation(null);
                 setWorkspace(await api.adminClient(token, item.id));
                 requestAnimationFrame(() => document.getElementById("client-workspace")?.scrollIntoView({ block: "start" }));
               })}>
@@ -167,7 +178,7 @@ export default function ClientAdmin() {
         <div className="admin-panel-heading">
           <div><span className="eyebrow">{clientNumber(client.clientNumber)}</span><h2>{client.companyName}</h2>
             <p>{client.email} · {client.phone}</p></div>
-          <button className="admin-secondary" disabled={busy} onClick={() => setWorkspace(null)}>Close client</button>
+          <button className="admin-secondary" disabled={busy} onClick={() => { setInvitation(null); setWorkspace(null); }}>Close client</button>
         </div>
         <div className="client-admin-top">
           <section className="client-admin-add-form">
@@ -176,9 +187,26 @@ export default function ClientAdmin() {
             {client.accessStatus === "Invited" ? <>
               <p>{client.invitationExpires ? `Invitation link expires ${new Date(client.invitationExpires).toLocaleString()}` : "No current invitation link."}</p>
               <div className="client-admin-header-actions">
-                <button className="admin-secondary" disabled={busy} onClick={() => run(() => changeClient(() => api.manageInvitation(token, client.id, "resend")))}>Resend invitation</button>
-                <button className="admin-secondary" disabled={busy || !client.invitationExpires} onClick={() => run(() => changeClient(() => api.manageInvitation(token, client.id, "revoke")))}>Revoke invitation</button>
+                <button className="admin-secondary" disabled={busy}
+                  onClick={() => run(() => changeClient(async () => {
+                    setInvitation(null);
+                    const result = await api.manageInvitation(token, client.id, "link");
+                    setInvitation(result);
+                    return result;
+                  }))}>Create new link</button>
+                <button className="admin-secondary" disabled={busy}
+                  onClick={() => run(() => changeClient(() => {
+                    setInvitation(null);
+                    return api.manageInvitation(token, client.id, "resend");
+                  }))}>Resend by email</button>
+                <button className="admin-secondary" disabled={busy || !client.invitationExpires}
+                  onClick={() => run(() => changeClient(() => {
+                    setInvitation(null);
+                    return api.manageInvitation(token, client.id, "revoke");
+                  }))}>Revoke invitation</button>
               </div>
+              {invitation?.clientId === client.id && client.invitationExpires &&
+                <InvitationLink key={invitation.url} url={invitation.url} />}
             </> : <form className="admin-form" onSubmit={event => submit(event, async (values, form, button) => {
               const date = button === "custom" ? values.get("date") : "";
               if (button === "custom" && !date) throw new Error("Choose an access valid-until date.");
@@ -228,6 +256,27 @@ export default function ClientAdmin() {
       </section>}
     </div>
   </main>;
+}
+
+function InvitationLink({ url }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      document.getElementById("manual-invitation-link")?.select();
+      setCopied(false);
+    }
+  }
+
+  return <div id="manual-invitation" className="admin-form">
+    <p>Share this link privately with the client. It works once and expires after seven days. Creating another link invalidates it.</p>
+    <Field label="Invitation link" id="manual-invitation-link" value={url} readOnly
+      onFocus={event => event.currentTarget.select()} />
+    <button className="admin-secondary" type="button" onClick={copy}>Copy invitation link</button>
+    {copied && <p role="status">Invitation link copied.</p>}
+  </div>;
 }
 
 function Field({ label, ...props }) {

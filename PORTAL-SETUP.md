@@ -88,7 +88,7 @@ The deployment runs `npm run migrate:client-portal` to initialize the new portal
 
 ## Workspace operation
 
-- Invite a client from the admin portal. The message contains a single-use link that expires after seven days. Resending replaces the previous link. A failed delivery leaves the account available for resend.
+- Use Create invitation link to create a client and copy a private link, or Send by email when mail delivery is configured. For a client already marked Invited, use Create new link in their workspace. Links expire after seven days, work once, and are replaced by the next link. Copy the link when it is shown. The server stores only its hash.
 - Activation starts a calendar month of access. Extending adds one month to the existing deadline. Reactivation starts from the current date. A custom date includes that full UTC day. The access history is visible to admins.
 - Keep the backend running continuously for reminders. It checks at startup and every 15 minutes, sends reminders inside the five-day window, and tracks successful deliveries per client and configured admin address. The API enforces the exact access deadline regardless of reminder timing.
 - Invoices use CAD. Enter tax as a CAD amount. The portal calculates line totals and invoice totals. Clients see published invoices and can view, print, and download them.
