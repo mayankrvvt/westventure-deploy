@@ -31,3 +31,19 @@
 @media (max-width: 600px) { .admin-two { grid-template-columns: 1fr; } }
 
 .lead-admin-table-wrap{overflow:auto}.lead-admin-table{width:100%;border-collapse:collapse;min-width:900px}.lead-admin-table th,.lead-admin-table td{padding:14px 12px;text-align:left;border-bottom:1px solid #ece9e2;font-size:13px;vertical-align:middle}.lead-admin-table th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#777}.lead-admin-table td strong{display:block}.lead-admin-table td small{display:block;color:#777;margin-top:3px}.lead-status-select{border:1px solid #ddd;border-radius:999px;padding:7px 10px;background:#fff;text-transform:capitalize;font-weight:700}.admin-icon-button{border:1px solid #ddd;background:#fff;border-radius:8px;padding:8px;cursor:pointer}.lead-empty{text-align:center!important;color:#777;padding:40px!important}
+
+.admin-password-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: .5rem;
+}
+
+.admin-password-field input {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.admin-password-field button {
+  font-size: .8rem;
+}

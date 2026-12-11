@@ -1,3 +1,4 @@
+import AdminPasswordField from "./AdminPasswordField";
 import { useEffect, useState } from "react";
 import { LogOut, Pencil, Plus, Trash2, X } from "lucide-react";
 import { jobsApi } from "../services/jobsApi";
@@ -84,7 +85,7 @@ export default function AdminCareers() {
       <span className="eyebrow">WEST VENTURES</span><h1>Careers admin</h1><p>Sign in to manage job openings.</p>
       <form onSubmit={login} className="admin-form">
         <label className="admin-field"><span>Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-        <label className="admin-field"><span>Password</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+        <AdminPasswordField value={password} onChange={(e) => setPassword(e.target.value)} required />
         {error && <div className="admin-error">{error}</div>}
         <button className="btn btn-primary" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
       </form>

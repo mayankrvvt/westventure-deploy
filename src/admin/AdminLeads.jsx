@@ -1,3 +1,4 @@
+import AdminPasswordField from "./AdminPasswordField";
 import { useEffect, useMemo, useState } from "react";
 import { LogOut, RefreshCw, Trash2 } from "lucide-react";
 import { jobsApi } from "../services/jobsApi";
@@ -40,7 +41,7 @@ export default function AdminLeads() {
   const logout = () => { sessionStorage.removeItem("wv_admin_token"); setVerified(false); setToken(null); };
 
   if (token && !verified) return <main role="status">Checking administrator access…</main>;
-  if (!token) return <main className="admin-page"><div className="admin-login"><a href="/admin/portal">Portal login and password recovery</a><span className="eyebrow">WEST VENTURES</span><h1>Leads admin</h1><p>Sign in to manage portal enquiries.</p><form onSubmit={doLogin} className="admin-form"><label className="admin-field"><span>Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label><label className="admin-field"><span>Password</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>{error && <div className="admin-error">{error}</div>}<button className="btn btn-primary" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button></form></div></main>;
+  if (!token) return <main className="admin-page"><div className="admin-login"><a href="/admin/portal">Portal login and password recovery</a><span className="eyebrow">WEST VENTURES</span><h1>Leads admin</h1><p>Sign in to manage portal enquiries.</p><form onSubmit={doLogin} className="admin-form"><label className="admin-field"><span>Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label><AdminPasswordField value={password} onChange={(e) => setPassword(e.target.value)} required />{error && <div className="admin-error">{error}</div>}<button className="btn btn-primary" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button></form></div></main>;
 
   return <main className="admin-page"><div className="container admin-container"><a href="/admin/portal">← Client workspaces</a>
     <div className="admin-header"><div><span className="eyebrow">ADMIN</span><h1>Lead Portal</h1><p>{leads.length} total enquiries</p></div><div style={{ display: "flex", gap: 10 }}><button className="admin-secondary" onClick={load}><RefreshCw size={16} /> Refresh</button><button className="admin-secondary" onClick={logout}><LogOut size={16} /> Log out</button></div></div>

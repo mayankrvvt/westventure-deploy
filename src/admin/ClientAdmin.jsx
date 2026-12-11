@@ -1,3 +1,4 @@
+import AdminPasswordField from "./AdminPasswordField";
 import { useEffect, useState } from "react";
 import { LogOut, RefreshCw, Trash2 } from "lucide-react";
 import { clientPortalApi as api } from "../services/clientPortalApi";
@@ -91,7 +92,7 @@ export default function ClientAdmin() {
         setToken(result.token);
       })}>
         {!reset && <Field label="Email" name="email" type="email" autoComplete="username" required />}
-        {!forgot && <Field label={reset ? "New password (10 to 128 characters)" : "Password"} name="password" type="password"
+        {!forgot && <AdminPasswordField label={reset ? "New password (10 to 128 characters)" : "Password"} name="password"
           minLength={reset ? 10 : 1} maxLength={128} autoComplete={reset ? "new-password" : "current-password"} required />}
         <button className="btn btn-primary" disabled={busy}>{reset ? "Update password" : forgot ? "Send reset link" : "Sign in"}</button>
       </form>
