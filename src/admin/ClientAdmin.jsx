@@ -109,7 +109,7 @@ export default function ClientAdmin() {
   return <main className="admin-page client-admin-page">
     <div className="container admin-container">
       <header className="admin-header">
-        <div><span className="eyebrow">WEST VENTURES · INTERNAL</span><h1>Client portal</h1></div>
+        <div><span className="eyebrow">WEST VENTURES · INTERNAL</span><h1>Admin Portal</h1></div>
         <div className="client-admin-header-actions">
           <a href="/admin/leads">Enquiries</a><a href="/admin/careers">Careers</a>
           <button className="admin-secondary" disabled={busy} onClick={() => run(() => refresh())}><RefreshCw size={16} /> Refresh</button>

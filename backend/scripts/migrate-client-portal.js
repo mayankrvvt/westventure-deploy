@@ -14,9 +14,8 @@ async function migrate() {
   const db = mongoose.connection.db;
   const contracts = db.collection("contracts");
   const hasContracts = await db.listCollections({ name: "contracts" }, { nameOnly: true }).hasNext();
-  if (hasContracts && !process.argv.includes("--drop-contracts")) {
-    throw new Error("Archive signed agreements first, then rerun with --drop-contracts.");
-  }
+  const dropContracts = process.argv.includes("--drop-contracts");
+  const scrubHr = process.argv.includes("--scrub-legacy-hr");
 
   await Promise.all([User, Client, ClientRecord, Counter, Invoice, PortalService].map(model => model.createIndexes()));
   const highest = await Client.findOne().sort({ clientNumber: -1 }).select("clientNumber").lean();
@@ -32,7 +31,7 @@ async function migrate() {
       $push: { accessHistory: { action: "Migrated", at: now, validUntil } },
     });
   }
-  await Client.collection.updateMany({}, { $unset: { onboardingStatus: "" } });
+  if (dropContracts) await Client.collection.updateMany({}, { $unset: { onboardingStatus: "" } });
 
   for await (const client of Client.find().select("services").lean().cursor()) {
     for (const name of client.services.filter(name => !clientServices.includes(name))) {
@@ -40,8 +39,8 @@ async function migrate() {
     }
   }
 
-  // Remove legacy HR free text, regardless of whether it happens to contain a name.
-  for await (const record of ClientRecord.collection.find({ category: "hr-services", hrNumberMigrated: { $ne: true } })) {
+  // Legacy HR free text stays hidden until the backed-up records can be scrubbed.
+  if (scrubHr) for await (const record of ClientRecord.collection.find({ category: "hr-services", hrNumberMigrated: { $ne: true } })) {
     const title = `EMP-${String(await allocateNumber("employee-number")).padStart(3, "0")}`;
     await ClientRecord.collection.updateOne({ _id: record._id }, {
       $set: {
@@ -66,10 +65,9 @@ async function migrate() {
       notes: record.details || "", status: ["Paid", "Overdue"].includes(record.status) ? record.status : "Unpaid",
       published: false,
     } }, { upsert: true });
-    await ClientRecord.deleteOne({ _id: record._id });
   }
 
-  if (hasContracts) await contracts.drop();
+  if (hasContracts && dropContracts) await contracts.drop();
   console.log("Portal migration complete.");
 }
 

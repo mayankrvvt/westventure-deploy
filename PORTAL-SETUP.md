@@ -77,14 +77,14 @@ Extract the hosting ZIP into the domain document root. Keep .htaccess for direct
 Stop the old API and back up the database before running the migration. Export signed agreements to your offline archive before removing the legacy collection. With `MONGODB_URI` pointed at the intended database, run from `backend`:
 
 ```sh
-npm run migrate:client-portal -- --drop-contracts
+npm run migrate:client-portal -- --drop-contracts --scrub-legacy-hr
 ```
 
-For a fresh database, run `npm run migrate:client-portal`. If a legacy contracts collection exists, the migration requires the explicit flag above and drops that collection after migrating the remaining data. The migration can be rerun.
+The deployment runs `npm run migrate:client-portal` to initialize the new portal while retaining legacy agreements and HR source data. The cleanup flags above drop the offline-archived contracts collection and convert retained HR entries to numbered records after backup. The migration can be rerun.
 
 - Existing client IDs, numbers, passwords, assigned services, leads, calendar entries and reports are preserved. Previously active or signed clients receive one calendar month from migration. Other legacy accounts start Expired and an admin can reactivate them. Clients sign in again after the upgrade.
 - The migration seeds the client and HR counters, creates indexes, initializes access fields, and removes the legacy onboarding field. Legacy HR entries receive new EMP numbers and their free-text fields are erased. Preserve any required historical information in the offline backup.
-- Legacy invoice placeholders become unpublished drafts with the original amount as a single line item and the original date as the initial due date. Review dates, tax, and line items before publishing.
+- Legacy invoice placeholders are retained for recovery and copied to unpublished drafts with the original amount as a single line item and the original date as the initial due date. Review dates, tax, and line items before publishing.
 
 ## Workspace operation
 
@@ -105,7 +105,7 @@ Port 51687 must be free. The test uses fictional addresses and intercepts outbou
 
 ## Optional persistent local database with Docker Compose
 
-With Docker Desktop running, configure backend/.env as above, including the admin hash and JWT secret. From the project root run `docker compose up --build`. It uses the included dist build, starts a single-member MongoDB replica set on a private container network, runs the migration and serves the portal at http://localhost:5050/lead-portal. Rebuild dist with npm run build after frontend edits. This local option overrides MONGODB_URI and uses a named volume that survives ordinary docker compose down and restarts. Do not remove the volume if you need its records. The Compose configuration is for local development only. If the existing volume has legacy agreements, back them up, then run `docker compose run --rm portal npm run migrate:client-portal -- --drop-contracts` before starting the portal again.
+With Docker Desktop running, configure backend/.env as above, including the admin hash and JWT secret. From the project root run `docker compose up --build`. It uses the included dist build, starts a single-member MongoDB replica set on a private container network, runs the migration and serves the portal at http://localhost:5050/lead-portal. Rebuild dist with npm run build after frontend edits. This local option overrides MONGODB_URI and uses a named volume that survives ordinary docker compose down and restarts. Do not remove the volume if you need its records. The Compose configuration is for local development only. If the existing volume has legacy agreements, back them up, then run `docker compose run --rm portal npm run migrate:client-portal -- --drop-contracts --scrub-legacy-hr` before starting the portal again.
 
 ## Connecting a hosted MongoDB database
 

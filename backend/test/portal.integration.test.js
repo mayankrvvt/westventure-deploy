@@ -60,12 +60,15 @@ test("portal migration, invitation lifecycle, tenant isolation, invoices and acc
     { clientId: legacy, category: "hr-services", title: "Private Name", details: "Private Name", status: "Private Name" },
     { clientId: legacy, category: "invoices", title: "Previous service", amount: 42, status: "Paid" },
   ]);
-  execFileSync(process.execPath, ["scripts/migrate-client-portal.js", "--drop-contracts"], { env });
+  execFileSync(process.execPath, ["scripts/migrate-client-portal.js"], { env });
+  assert.equal(await db.collection("contracts").countDocuments({ clientId: legacy }), 1);
+  assert.equal((await db.collection("clientrecords").findOne({ clientId: legacy, category: "hr-services" })).title, "Private Name");
+  execFileSync(process.execPath, ["scripts/migrate-client-portal.js", "--drop-contracts", "--scrub-legacy-hr"], { env });
   execFileSync(process.execPath, ["scripts/migrate-client-portal.js"], { env });
   assert.equal(await db.listCollections({ name: "contracts" }).hasNext(), false);
   assert.equal((await db.collection("clients").findOne({ _id: legacy })).accessStatus, "Active");
-  assert.equal((await db.collection("clientrecords").findOne({ clientId: legacy })).title, "EMP-001");
-  assert.doesNotMatch(JSON.stringify(await db.collection("clientrecords").findOne({ clientId: legacy })), /Private Name/);
+  assert.equal((await db.collection("clientrecords").findOne({ clientId: legacy, category: "hr-services" })).title, "EMP-001");
+  assert.doesNotMatch(JSON.stringify(await db.collection("clientrecords").findOne({ clientId: legacy, category: "hr-services" })), /Private Name/);
   assert.equal(await db.collection("invoices").countDocuments({ clientId: legacy, published: false }), 1);
 
   child = spawn(process.execPath, ["--import", intercept, "server.js"], { env, stdio: ["ignore", "ignore", "inherit"] });
